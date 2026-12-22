@@ -16,8 +16,9 @@ const CONFIG = {
       <li><b>Filter:</b> Tippt Spielerzahl, Schwierigkeit und Länge an, dann zeigen Glücksrad und Liste nur die Spiele, die dazu passen.</li>
       <li><b>Glücksrad:</b> Antippen und drehen lassen. Wo es stehen bleibt, wird gespielt.</li>
       <li><b>Eure Hausregeln:</b> Unter jeder Anleitung ist Platz für eigene Regeln. Jede Runde spielt Mau Mau ein bisschen anders, also schreibt auf, wie ihr es macht.</li>
-      <li><b>Punktezähler:</b> Namen in Sitzreihenfolge eintragen und nach jeder Runde die Punkte. Der Zähler rechnet mit und zeigt, wer führt und wer als Nächstes gibt. Für Kniffel gibt es einen eigenen Block.</li>
-      <li><b>Bestenliste:</b> Am Ende einer Partie tragt ihr ein, wer gewonnen hat. Die Bestenliste zeigt, wer im Jahr die meisten Siege hat und was ihr am häufigsten spielt.</li>
+      <li><b>Punktezähler:</b> Namen in Sitzreihenfolge eintragen, dann entscheidet ein Glücksrad, wer anfängt. Nach jeder Runde tragt ihr die Punkte ein. Der Zähler rechnet mit und zeigt, wer führt und wer als Nächstes dran ist. Für Kniffel gibt es einen eigenen Block.</li>
+      <li><b>Würfel:</b> Im Punktezähler klappt der Knopf „Würfel“ bis zu fünf Würfel auf dem Handy auf. Antippen hält einen Würfel fest, wie bei Kniffel.</li>
+      <li><b>Bestenliste:</b> Am Ende einer Partie tragt ihr ein, wer gewonnen hat. Die Bestenliste zeigt, wer im Jahr die meisten Siege hat und was ihr am häufigsten spielt. Dazu gibt es einen Jahresrückblick, der sich am Geburtstag und zu Silvester von selbst meldet.</li>
       <li><b>Eigene Spiele:</b> Ganz unten in der Liste könnt ihr Spiele ergänzen, die hier noch fehlen.</li>
       <li><b>Sicherung:</b> Spielstände, Hausregeln und eigene Spiele liegen auf dem Handy, mit dem ihr zählt. Bei einem neuen Handy nehmt ihr sie über die Sicherung mit.</li>
     </ul>

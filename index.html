@@ -122,6 +122,28 @@ textarea{width:100%;padding:10px;font:16px/1.45 var(--sans);border:1px solid #cd
 .block select,.block input{width:100%;min-width:44px;padding:6px 2px;font:16px var(--sans);text-align:center;text-align-last:center;border:1px solid #cdc2b0;border-radius:8px;background:#fff;color:var(--t);margin:0;-webkit-appearance:none;appearance:none}
 .block tr.zwischen td{background:#fbf6ee;font-weight:600}
 .block.eng td.kat{font-size:12px}
+/* Würfel */
+.wuerfel-kasten{margin:12px 0 4px;padding:14px 12px;background:#fbf6ee;border-radius:12px}
+.chips.klein .chip{flex:1;padding:6px 0;font-size:15px}
+.wuerfel-reihe{display:flex;gap:8px;justify-content:center;margin:14px 0 6px}
+.wuerfel{flex:0 1 56px;aspect-ratio:1;padding:0;border:0;background:none;cursor:pointer}
+.wuerfel svg{display:block;width:100%;height:100%}
+.wuerfel rect{fill:#fff;stroke:var(--bdx);stroke-width:2.5}
+.wuerfel circle{fill:var(--bdx)}
+.wuerfel.halten rect{fill:var(--hblau);stroke:var(--navy);stroke-width:4}
+.wuerfel.halten circle{fill:var(--navy)}
+.wuerfel.rollt{animation:rollen .12s linear infinite}
+@keyframes rollen{0%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}100%{transform:rotate(-8deg)}}
+.mitte{text-align:center}
+/* Jahresrückblick */
+.rueckblick{text-align:center}
+.rueckblick .schrift{font:46px/1.1 var(--schrift);color:var(--bdx)}
+.rueckblick .jahr{font:600 64px/1 var(--serif);font-stretch:87.5%;color:var(--bdx);margin-bottom:10px}
+.fakt{border-top:1px solid var(--creme2);padding:12px 0}
+.fakt .was{font-size:13px;text-transform:uppercase;letter-spacing:.14em;color:var(--m);font-weight:600}
+.fakt .wert{font:600 26px/1.2 var(--serif);font-stretch:87.5%;color:var(--bdx);margin-top:2px}
+.rueckblick-karte{text-align:center;background:var(--hblau)}
+.rueckblick-karte .gruss{font:40px/1.1 var(--schrift);color:var(--bdx)}
 .ende{margin-top:16px;padding-top:4px;border-top:1px solid var(--creme2)}
 .ende .chips{margin:8px 0}
 
@@ -265,31 +287,43 @@ function radSvg(liste) {
     <circle cx="${C}" cy="${C}" r="${R + 15}" fill="none" stroke="#490b1a" stroke-width="1.5"/>${punkte}${f}
     <circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="#f4ecdf" stroke-width="2"/></svg>`;
 }
-function drehen(liste) {
-  if (dreht || !liste.length) return;
-  const pool = liste.length > 1 ? liste.filter(g => g.id !== letzter) : liste;
-  const g = pool[Math.floor(Math.random() * pool.length)];
-  const i = liste.indexOf(g), s = 360 / liste.length;
+// Rad-Gerüst (Rad, Zeiger, Knopf in der Mitte) für Spiele und für Namen
+const radHtml = liste => `<div class="rad">
+    <div class="rad-dreh" style="transform:rotate(${radDreh}deg)">${radSvg(liste)}</div>
+    <svg class="zeiger" viewBox="0 0 34 48"><path d="M17 46 L3 18 A15 15 0 1 1 31 18 Z" fill="#f4ecdf" stroke="#490b1a" stroke-width="2"/><circle cx="17" cy="16" r="5" fill="#490b1a"/></svg>
+    <button class="nabe" id="nabe" aria-label="Glücksrad drehen">Dreh!</button></div>`;
+// Dreht das Rad so, dass Feld i von n unter dem Zeiger stehen bleibt
+function radDrehenZu(i, n, fertig) {
+  const s = 360 / n;
   const ziel = ((270 - (i + 0.5) * s - radDreh) % 360 + 360) % 360;
   radDreh += 360 * 5 + ziel + (Math.random() - 0.5) * s * 0.6;
-  dreht = true; letzter = g.id;
+  dreht = true;
   $('#nabe').disabled = true;
-  $('#vorschlag').innerHTML = '';
   $('.rad-dreh').style.transform = `rotate(${radDreh}deg)`;
   const ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   radTimer = setTimeout(() => {
     dreht = false;
     $('#nabe').disabled = false;
     if (navigator.vibrate) navigator.vibrate(40);
+    fertig();
+  }, ruhig ? 700 : 4700);
+}
+function drehen(liste) {
+  if (dreht || !liste.length) return;
+  const pool = liste.length > 1 ? liste.filter(g => g.id !== letzter) : liste;
+  const g = pool[Math.floor(Math.random() * pool.length)];
+  letzter = g.id;
+  $('#vorschlag').innerHTML = '';
+  radDrehenZu(liste.indexOf(g), liste.length, () => {
     $('#vorschlag').innerHTML = `<div class="karte zufall"><div class="meta">Heute spielt ihr</div><h2>${esc(g.name)}</h2>
       <div class="meta">${spielerText(g)}${g.dauer ? ' · ' + esc(g.dauer) : ''}${g.schwierigkeit ? ' · Schwierigkeit ' + stufe(g) : ''}</div><p>${esc(g.kurz)}</p>
       <a class="knopf klein" href="#/spiel/${g.id}">Zur Anleitung</a></div>`;
-  }, ruhig ? 700 : 4700);
+  });
 }
 
 // ---------- Startseite ----------
 // Filter nach Schwierigkeit und Länge. Spiele ohne Angabe (z. B. Poker „beliebig“) passen zu jedem Filter.
-let filter = LS.get('filter', { stufe: 'alle', dauer: 'alle' });
+let filter = { stufe: 'alle', dauer: 'alle', art: 'alle', ...LS.get('filter', {}) };
 const stufeKlasse = g => !g.schwierigkeit ? null : g.schwierigkeit <= 2 ? 'leicht' : g.schwierigkeit === 3 ? 'mittel' : 'schwer';
 const dauerKlasse = g => {
   const m = /(\d+)/.exec(g.dauer || '');
@@ -299,8 +333,9 @@ const dauerKlasse = g => {
 };
 const passtFilter = g => passt(g, anzahl)
   && (filter.stufe === 'alle' || [null, filter.stufe].includes(stufeKlasse(g)))
-  && (filter.dauer === 'alle' || [null, filter.dauer].includes(dauerKlasse(g)));
-const filterAktiv = () => anzahl || filter.stufe !== 'alle' || filter.dauer !== 'alle';
+  && (filter.dauer === 'alle' || [null, filter.dauer].includes(dauerKlasse(g)))
+  && (filter.art === 'alle' || (filter.art === 'wuerfel') === !!g.wuerfel);
+const filterAktiv = () => anzahl || filter.stufe !== 'alle' || filter.dauer !== 'alle' || filter.art !== 'alle';
 const chipReihe = (art, werte) => `<div class="chips">${werte.map(([w, t]) =>
   `<button class="chip${filter[art] === w ? ' an' : ''}" data-f="${art}" data-w="${w}">${t}</button>`).join('')}</div>`;
 function start() {
@@ -309,22 +344,21 @@ function start() {
   clearTimeout(radTimer); dreht = false;
   app.innerHTML = `${kopf()}
   ${alter ? `<section class="karte feier"><div class="gruss">Alles Gute, ${esc(CONFIG.name)}!</div><p>Heute wirst du ${alter}. Zeit für eine Runde.</p></section>` : ''}
+  ${rueckblickKarte()}
   <section class="karte widmung">${CONFIG.widmung}<p class="von">${esc(CONFIG.von)}</p></section>
   ${CONFIG.anleitung ? `<details class="karte anleitung"${anleitungOffen ? ' open' : ''}><summary>So funktioniert diese Seite</summary>${CONFIG.anleitung}</details>` : ''}
   <div class="label">Wie viele spielen mit?</div>
   <div class="chips">${[[0, 'Alle'], [2, '2'], [3, '3'], [4, '4'], [5, '5+']].map(([n, t]) =>
     `<button class="chip${n === anzahl ? ' an' : ''}" data-n="${n}">${t}</button>`).join('')}</div>
+  <div class="label">Womit?</div>
+  ${chipReihe('art', [['alle', 'Alle'], ['karten', 'Karten'], ['wuerfel', 'Würfel']])}
   <div class="label">Wie schwer?</div>
   ${chipReihe('stufe', [['alle', 'Alle'], ['leicht', 'Leicht'], ['mittel', 'Mittel'], ['schwer', 'Schwer']])}
   <div class="label">Wie lange?</div>
   ${chipReihe('dauer', [['alle', 'Alle'], ['kurz', 'Kurz'], ['mittel', 'Mittel'], ['lang', 'Lang']])}
   <p class="filter-info">Kurz: unter 20 Min. · Mittel: 20 bis 45 Min. · Lang: ab 45 Min.${filterAktiv() ? ' · <button class="zuruecksetzen" id="fz">Filter zurücksetzen</button>' : ''}</p>
   <div class="titel">Was spielen wir heute?</div>
-  ${liste.length ? `<div class="rad">
-    <div class="rad-dreh" style="transform:rotate(${radDreh}deg)">${radSvg(liste)}</div>
-    <svg class="zeiger" viewBox="0 0 34 48"><path d="M17 46 L3 18 A15 15 0 1 1 31 18 Z" fill="#f4ecdf" stroke="#490b1a" stroke-width="2"/><circle cx="17" cy="16" r="5" fill="#490b1a"/></svg>
-    <button class="nabe" id="nabe" aria-label="Glücksrad drehen">Dreh!</button></div>`
-    : `<p class="leer">Zu dieser Auswahl passt kein Spiel. Probiert es mit weniger Filtern.</p>`}
+  ${liste.length ? radHtml(liste) : `<p class="leer">Zu dieser Auswahl passt kein Spiel. Probiert es mit weniger Filtern.</p>`}
   <div id="vorschlag"></div>
   <div class="rauten"></div>
   <div class="label">${liste.length} Spiele</div>
@@ -342,7 +376,7 @@ function start() {
   app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { anzahl = +b.dataset.n; LS.set('anzahl', anzahl); start(); });
   app.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filter[b.dataset.f] = b.dataset.w; LS.set('filter', filter); start(); });
   const fz = $('#fz');
-  if (fz) fz.onclick = () => { anzahl = 0; filter = { stufe: 'alle', dauer: 'alle' }; LS.set('anzahl', 0); LS.set('filter', filter); start(); };
+  if (fz) fz.onclick = () => { anzahl = 0; filter = { stufe: 'alle', dauer: 'alle', art: 'alle' }; LS.set('anzahl', 0); LS.set('filter', filter); start(); };
   const nabe = $('#nabe');
   if (nabe) nabe.onclick = () => drehen(liste);
   if (alter) konfetti();
@@ -411,6 +445,7 @@ function eigenesForm(id) {
     <p class="meta">Leerzeile: neuer Absatz. Zeile mit # am Anfang: Zwischenüberschrift. Zeile mit - am Anfang: Aufzählungspunkt.</p>
     <label>Hinweis für den Punktezähler (optional)</label><input type="text" id="e-zh" value="${esc(e.zaehlerHinweis)}" placeholder="Wie wird gezählt?">
     <label class="haken"><input type="checkbox" id="e-weniger"${e.wenigerGewinnt ? ' checked' : ''}> Die niedrigste Punktzahl gewinnt</label>
+    <label class="haken"><input type="checkbox" id="e-wuerfel"${e.wuerfel ? ' checked' : ''}> Würfelspiel (erscheint beim Filter Würfel)</label>
     <button class="knopf" id="e-ok">Speichern</button>
     ${neu ? '' : '<button class="knopf leise" id="e-weg">Spiel löschen</button>'}
   </section>`;
@@ -422,7 +457,7 @@ function eigenesForm(id) {
     const daten = { id: neu ? 'eigen-' + Date.now().toString(36) : id, name, min, max,
       dauer: $('#e-dauer').value.trim(), schwierigkeit: +$('#e-stufe').value, kurz: $('#e-kurz').value.trim(),
       karten: $('#e-karten').value.trim(), regeln: $('#e-regeln').value, zaehlerHinweis: $('#e-zh').value.trim(),
-      wenigerGewinnt: $('#e-weniger').checked };
+      wenigerGewinnt: $('#e-weniger').checked, wuerfel: $('#e-wuerfel').checked };
     const l = LS.get('eigeneSpiele', []).filter(x => x.id !== daten.id);
     l.push(daten);
     LS.set('eigeneSpiele', l);
@@ -452,7 +487,7 @@ function setup(vorwahl) {
     <label>Spiel</label><select id="sp"><option value="">Freie Partie</option>${sortiert().map(g =>
       `<option value="${g.id}"${g.id === vorwahl ? ' selected' : ''}>${esc(g.name)}</option>`).join('')}</select>
     <label>Spieler oder Teams</label>
-    <p class="meta">In Sitzreihenfolge im Uhrzeigersinn eintragen, wer zuerst gibt, steht oben. Dann zeigt der Zähler in jeder Runde, wer gibt. Leere Felder fallen weg.</p>
+    <p class="meta">In Sitzreihenfolge im Uhrzeigersinn eintragen. Danach entscheidet das Glücksrad, wer anfängt, und der Zähler zeigt in jeder Runde, wer dran ist. Leere Felder fallen weg.</p>
     ${namen.map((n, i) => `<input type="text" class="nm" value="${esc(n)}" placeholder="Name ${i + 1}">`).join('')}
     <button class="knopf" id="los">Partie starten</button>
     ${z ? `<a class="knopf leise" href="#/zaehler">Laufende Partie fortsetzen</a>` : ''}
@@ -469,7 +504,7 @@ function setup(vorwahl) {
       if (!confirm(`Es läuft noch eine Partie (${alt ? alt.name : 'Freie Partie'}). Sie wird gelöscht, wenn du eine neue startest. Neue Partie starten?`)) return;
     }
     LS.set('namen', spieler);
-    LS.set('partie', { spiel: $('#sp').value, spieler, runden: [], geber: 0 });
+    LS.set('partie', { spiel: $('#sp').value, spieler, runden: [], geber: 0, auslosen: spieler.length > 1 });
     geh('#/zaehler');
   };
 }
@@ -493,6 +528,7 @@ function kniffelZelle(v, k, p) {
 const fortschritt = z => z.block ? z.block.reduce((s, b) => s + b.filter(v => v !== null).length, 0) : z.runden.length;
 
 function partie(z) {
+  if (z.auslosen) return auslosen(z);
   const g = finde(z.spiel);
   const n = z.spieler.length;
   const kn = !!(g && g.block === 'kniffel');
@@ -503,9 +539,10 @@ function partie(z) {
   const begonnen = fortschritt(z) > 0;
   const beste = begonnen ? (weniger ? Math.min(...summe) : Math.max(...summe)) : null;
   const geber = ((z.geber || 0) + z.runden.length) % n;
-  // Kniffel: am Zug ist, wer die wenigsten Felder gefüllt hat (bei Gleichstand der Erste in Sitzreihenfolge)
+  // Kniffel: am Zug ist, wer die wenigsten Felder gefüllt hat (bei Gleichstand der Nächste ab dem Startspieler)
   const gefuellt = kn ? z.block.map(b => b.filter(v => v !== null).length) : [];
-  const amZug = kn ? gefuellt.indexOf(Math.min(...gefuellt)) : -1;
+  let amZug = -1;
+  if (kn) { const m = Math.min(...gefuellt); for (let j = 0; j < n; j++) { const i = ((z.geber || 0) + j) % n; if (gefuellt[i] === m) { amZug = i; break; } } }
   const fertig = kn && Math.min(...gefuellt) === 13;
   const kopfzeile = z.spieler.map((s, i) => `<th${i === (kn ? amZug : geber) && !fertig ? ' class="gibt"' : ''}>${esc(s)}</th>`).join('');
   const vorn = (s, inhalt) => `<td${begonnen && s === beste ? ' class="vorn"' : ''}>${begonnen && s === beste ? '★ ' : ''}${inhalt}</td>`;
@@ -528,8 +565,10 @@ function partie(z) {
   <section class="karte"><h2>${g ? esc(g.name) : 'Freie Partie'}</h2>
     ${g && g.zaehlerHinweis ? `<div class="hinweis">${g.eigen ? esc(g.zaehlerHinweis) : g.zaehlerHinweis}</div>` : ''}
     ${kn ? `<div class="geber">${fertig ? 'Alle Felder sind gefüllt.' : `Runde ${Math.min(...gefuellt) + 1} von 13 · Am Zug: <b>${esc(z.spieler[amZug])}</b>`}</div>`
-      : `<div class="geber">Runde ${z.runden.length + 1} · Es gibt: <b>${esc(z.spieler[geber])}</b>
-      <button class="knopf klein leise" id="gw">Anderer Geber</button></div>`}
+      : `<div class="geber">Runde ${z.runden.length + 1} · ${g && g.wuerfel ? 'Es beginnt' : 'Es gibt'}: <b>${esc(z.spieler[geber])}</b>
+      <button class="knopf klein leise" id="gw">${g && g.wuerfel ? 'Anderer Start' : 'Anderer Geber'}</button></div>`}
+    <button class="knopf klein leise" id="wt">${wuerfel.offen ? 'Würfel ausblenden' : 'Würfel'}</button>
+    <div id="wuerfel-feld">${wuerfelPanel()}</div>
     ${tabelle}
     ${begonnen ? `<p class="meta">★ führt. ${weniger ? 'Bei diesem Spiel gewinnt die niedrigste Summe.' : 'Gewertet wird die höchste Summe.'}</p>` : ''}
     ${kn ? '' : '<button class="knopf" id="ein">Runde eintragen</button>'}
@@ -553,6 +592,7 @@ function partie(z) {
         return;
       }
       z.block[p][k] = v;
+      wuerfelNeu();
       LS.set('partie', z); route();
     });
   } else {
@@ -566,6 +606,7 @@ function partie(z) {
     if (u) u.onclick = () => { if (confirm('Letzte Runde löschen?')) { z.runden.pop(); LS.set('partie', z); route(); } };
     $('#gw').onclick = () => { z.geber = ((z.geber || 0) + 1) % n; LS.set('partie', z); route(); };
   }
+  wuerfelBinden(g);
   $('#fertig').onclick = () => { $('#ende').hidden = false; $('#ende').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => b.classList.toggle('an'));
   $('#sieg').onclick = () => {
@@ -576,6 +617,88 @@ function partie(z) {
     geh('#/bestenliste');
   };
   $('#ohne').onclick = () => { if (confirm('Partie ohne Eintrag in die Bestenliste beenden?')) { LS.set('partie', null); geh('#/neu'); } };
+}
+
+// ---------- Glücksrad: wer fängt an? ----------
+// Die Sitzreihenfolge bleibt wie eingetragen, das Rad bestimmt nur den Startpunkt.
+function auslosen(z) {
+  const g = finde(z.spiel);
+  const n = z.spieler.length;
+  const wuerfelSpiel = g && g.wuerfel;
+  const satz = name => `${esc(name)} ${wuerfelSpiel ? 'fängt an' : 'gibt zuerst'}`;
+  const starten = i => { z.geber = i; delete z.auslosen; LS.set('partie', z); route(); };
+  clearTimeout(radTimer); dreht = false;
+  app.innerHTML = `<a class="zurueck" href="#/neu">‹ Namen ändern</a>
+  <div class="titel">${wuerfelSpiel ? 'Wer fängt an?' : 'Wer gibt zuerst?'}</div>
+  <p class="leer">${g ? esc(g.name) + ' · ' : ''}Antippen und drehen lassen. Die Reihenfolge am Tisch bleibt so, wie ihr sie eingetragen habt.</p>
+  ${radHtml(z.spieler.map(s => ({ name: s })))}
+  <div id="los-ergebnis"></div>
+  <button class="knopf leise" id="ohne-rad">Ohne Glücksrad: ${satz(z.spieler[0])}</button>`;
+  $('#nabe').onclick = () => {
+    if (dreht) return;
+    const i = Math.floor(Math.random() * n);
+    $('#los-ergebnis').innerHTML = '';
+    radDrehenZu(i, n, () => {
+      $('#los-ergebnis').innerHTML = `<div class="karte zufall mitte"><h2>${satz(z.spieler[i])}</h2>
+        <p class="meta">Danach geht es im Uhrzeigersinn weiter.</p><button class="knopf" id="weiter">Los geht’s</button></div>`;
+      $('#weiter').onclick = () => starten(i);
+    });
+  };
+  $('#ohne-rad').onclick = () => starten(0);
+}
+
+// ---------- Würfel auf dem Handy ----------
+let wuerfel = { offen: false, spiel: null, anzahl: 5, augen: [], halten: [], wurf: 0 };
+const PIPS = { 1: [[30, 30]], 2: [[17, 17], [43, 43]], 3: [[17, 17], [30, 30], [43, 43]], 4: [[17, 17], [43, 17], [17, 43], [43, 43]],
+  5: [[17, 17], [43, 17], [30, 30], [17, 43], [43, 43]], 6: [[17, 15], [43, 15], [17, 30], [43, 30], [17, 45], [43, 45]] };
+const wuerfelSvg = a => `<svg viewBox="0 0 60 60" aria-hidden="true"><rect x="2" y="2" width="56" height="56" rx="12"/>${a ? PIPS[a].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5.5"/>`).join('') : ''}</svg>`;
+function wuerfelNeu() { wuerfel.augen = Array(wuerfel.anzahl).fill(0); wuerfel.halten = Array(wuerfel.anzahl).fill(false); wuerfel.wurf = 0; }
+function wuerfelReihe() {
+  const summe = wuerfel.augen.reduce((s, a) => s + a, 0);
+  return `<div class="wuerfel-reihe">${wuerfel.augen.map((a, i) => `<button class="wuerfel${wuerfel.halten[i] ? ' halten' : ''}" data-wi="${i}" aria-label="${a ? 'Würfel ' + a : 'Würfel'}${wuerfel.halten[i] ? ', gehalten' : ''}">${wuerfelSvg(a)}</button>`).join('')}</div>
+    <p class="meta mitte">${wuerfel.wurf ? `Wurf ${wuerfel.wurf} · Summe ${summe} · Antippen zum Festhalten` : 'Noch nicht gewürfelt'}</p>`;
+}
+function wuerfelPanel() {
+  if (!wuerfel.offen) return '';
+  return `<div class="wuerfel-kasten">
+    <div class="chips klein">${[1, 2, 3, 4, 5].map(k => `<button class="chip${k === wuerfel.anzahl ? ' an' : ''}" data-wa="${k}">${k}</button>`).join('')}</div>
+    <div id="wuerfel-reihe">${wuerfelReihe()}</div>
+    <button class="knopf" id="wurf">Würfeln</button>
+    <button class="knopf klein leise" id="wneu">Neu</button></div>`;
+}
+function wuerfelBinden(g) {
+  const anzahlVorgabe = g && /^2 /.test(g.deck || '') ? 2 : 5;
+  if (wuerfel.spiel !== (g ? g.id : '')) { wuerfel.spiel = g ? g.id : ''; wuerfel.anzahl = anzahlVorgabe; wuerfelNeu(); }
+  const feld = $('#wuerfel-feld');
+  const neuZeichnen = () => { feld.innerHTML = wuerfelPanel(); $('#wt').textContent = wuerfel.offen ? 'Würfel ausblenden' : 'Würfel'; innen(); };
+  const innen = () => {
+    if (!wuerfel.offen) return;
+    feld.querySelectorAll('[data-wa]').forEach(b => b.onclick = () => { wuerfel.anzahl = +b.dataset.wa; wuerfelNeu(); neuZeichnen(); });
+    feld.querySelectorAll('[data-wi]').forEach(b => b.onclick = () => {
+      const i = +b.dataset.wi;
+      if (!wuerfel.augen[i]) return;
+      wuerfel.halten[i] = !wuerfel.halten[i];
+      $('#wuerfel-reihe').innerHTML = wuerfelReihe(); innen();
+    });
+    $('#wneu').onclick = () => { wuerfelNeu(); neuZeichnen(); };
+    $('#wurf').onclick = () => {
+      const frei = wuerfel.augen.map((_, i) => i).filter(i => !wuerfel.halten[i]);
+      if (!frei.length) return;
+      $('#wurf').disabled = true;
+      let schritt = 0;
+      const ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const tick = () => {
+        frei.forEach(i => { wuerfel.augen[i] = 1 + Math.floor(Math.random() * 6); });
+        $('#wuerfel-reihe').innerHTML = wuerfelReihe();
+        feld.querySelectorAll('.wuerfel').forEach((b, i) => { if (frei.includes(i)) b.classList.add('rollt'); });
+        if (++schritt < (ruhig ? 1 : 7)) setTimeout(tick, 60);
+        else { wuerfel.wurf++; $('#wuerfel-reihe').innerHTML = wuerfelReihe(); $('#wurf').disabled = false; innen(); if (navigator.vibrate) navigator.vibrate(20); }
+      };
+      tick();
+    };
+  };
+  $('#wt').onclick = () => { wuerfel.offen = !wuerfel.offen; neuZeichnen(); };
+  innen();
 }
 
 // ---------- Bestenliste ----------
@@ -608,6 +731,7 @@ function bestenliste() {
         <div class="kachel"><div class="zahl">${auswahl.length}</div><div class="was">${auswahl.length === 1 ? 'Partie' : 'Partien'}</div></div>
         <div class="kachel"><div class="zahl">${spiele.length}</div><div class="was">${spiele.length === 1 ? 'Spiel' : 'verschiedene Spiele'}</div></div></div>
       <table class="rang">${zeilen}</table>
+      ${jahr !== 'alle' ? `<a class="knopf klein" href="#/rueckblick/${jahr}">Jahresrückblick ${jahr}</a>` : ''}
       ${spiele.length ? `<p class="meta">Am häufigsten gespielt: ${esc(spiele[0][0])} (${spiele[0][1].n}×)</p>` : ''}
       <h3>Wer gewinnt was?</h3>
       <table>${spiele.map(([s, v]) => `<tr><td>${esc(s)}<div class="meta">${v.n} ${v.n === 1 ? 'Partie' : 'Partien'}</div></td><td>${esc(bester(v.w))}</td></tr>`).join('')}</table>`
@@ -637,6 +761,63 @@ function bestenliste() {
     siegSpeichern({ d, s: id, sn: g ? g.name : 'Anderes Spiel', sieger: [wer], spieler: [] });
     bestenliste();
   };
+}
+
+// ---------- Jahresrückblick ----------
+const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+const spitze = zaehl => Object.entries(zaehl).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'de'))[0] || null;
+function rueckblickKarte() {
+  const t = new Date(), md = (t.getMonth() + 1) * 100 + t.getDate();
+  if (![1224, 1231, 101].includes(md)) return '';
+  const y = String(md === 101 ? t.getFullYear() - 1 : t.getFullYear());
+  const n = LS.get('siege', []).filter(r => r.d.startsWith(y)).length;
+  if (!n) return '';
+  return `<a class="karte rueckblick-karte" href="#/rueckblick/${y}"><div class="gruss">Dein Spielejahr ${y}</div>
+    <p>${n} ${n === 1 ? 'Partie' : 'Partien'} hat die Bestenliste gesammelt. Hier ist dein Rückblick.</p></a>`;
+}
+function rueckblick(y) {
+  const alle = LS.get('siege', []).filter(r => r.d.startsWith(y)).sort((a, b) => a.d.localeCompare(b.d));
+  const ich = CONFIG.name.trim().toLowerCase();
+  const istIch = s => s.trim().toLowerCase() === ich;
+  const dabei = r => [...new Set([...(r.spieler || []), ...r.sieger])];
+  const fakt = (was, wert, zusatz) => `<div class="fakt"><div class="was">${was}</div><div class="wert">${wert}</div>${zusatz ? `<div class="meta">${zusatz}</div>` : ''}</div>`;
+  let inhalt;
+  if (!alle.length) inhalt = `<p>Für ${esc(y)} ist noch keine Partie eingetragen.</p>`;
+  else {
+    const zaehl = f => { const z = {}; alle.forEach(r => [].concat(f(r)).forEach(k => { z[k] = (z[k] || 0) + 1; })); return z; };
+    const spiel = spitze(zaehl(spielName));
+    const monat = spitze(zaehl(r => MONATE[+r.d.slice(5, 7) - 1]));
+    const sieger = spitze(zaehl(r => r.sieger));
+    const abende = new Set(alle.map(r => r.d)).size;
+    // Längste Siegesserie: aufeinanderfolgende Siege in den Partien, bei denen jemand dabei war
+    let serie = null;
+    [...new Set(alle.flatMap(dabei))].forEach(name => {
+      let lauf = 0, best = 0;
+      alle.filter(r => dabei(r).includes(name)).forEach(r => { lauf = r.sieger.includes(name) ? lauf + 1 : 0; best = Math.max(best, lauf); });
+      if (!serie || best > serie[1]) serie = [name, best];
+    });
+    const meine = alle.filter(r => dabei(r).some(istIch));
+    const meineSiege = meine.filter(r => r.sieger.some(istIch)).length;
+    const meinSpiel = spitze((() => { const z = {}; meine.forEach(r => { const s = spielName(r); z[s] = (z[s] || 0) + 1; }); return z; })());
+    const gegner = spitze((() => { const z = {}; meine.forEach(r => (r.spieler || []).filter(s => !istIch(s)).forEach(s => { z[s] = (z[s] || 0) + 1; })); return z; })());
+    const erste = alle[0];
+    inhalt = `<div class="kacheln">
+        <div class="kachel"><div class="zahl">${alle.length}</div><div class="was">${alle.length === 1 ? 'Partie' : 'Partien'}</div></div>
+        <div class="kachel"><div class="zahl">${abende}</div><div class="was">${abende === 1 ? 'Spieletag' : 'Spieletage'}</div></div>
+        <div class="kachel"><div class="zahl">${Object.keys(zaehl(spielName)).length}</div><div class="was">Spiele</div></div></div>
+      ${meine.length ? fakt(`Deine Bilanz, ${esc(CONFIG.name)}`, `${meineSiege} ${meineSiege === 1 ? 'Sieg' : 'Siege'} aus ${meine.length} ${meine.length === 1 ? 'Partie' : 'Partien'}`, `Das sind ${Math.round(100 * meineSiege / meine.length)} Prozent.`) : ''}
+      ${sieger ? fakt('Die meisten Siege', esc(sieger[0]), `${sieger[1]} ${sieger[1] === 1 ? 'Sieg' : 'Siege'}`) : ''}
+      ${fakt('Am häufigsten gespielt', esc(spiel[0]), `${spiel[1]} ${spiel[1] === 1 ? 'Partie' : 'Partien'}`)}
+      ${meinSpiel && meinSpiel[0] !== spiel[0] ? fakt('Dein Lieblingsspiel', esc(meinSpiel[0]), `${meinSpiel[1]} ${meinSpiel[1] === 1 ? 'Partie' : 'Partien'} mit dir`) : ''}
+      ${gegner ? fakt('Am häufigsten mit dir am Tisch', esc(gegner[0]), `${gegner[1]} ${gegner[1] === 1 ? 'Partie' : 'Partien'}`) : ''}
+      ${serie && serie[1] >= 2 ? fakt('Längste Siegesserie', esc(serie[0]), `${serie[1]} Siege in Folge`) : ''}
+      ${fakt('Aktivster Monat', monat[0], `${monat[1]} ${monat[1] === 1 ? 'Partie' : 'Partien'}`)}
+      ${fakt('Die erste Partie des Jahres', esc(spielName(erste)), `am ${datumText(erste.d)}, gewonnen von ${esc(erste.sieger.join(' und '))}`)}`;
+  }
+  app.innerHTML = `<a class="zurueck" href="#/bestenliste">‹ Bestenliste</a>
+  <section class="karte rueckblick"><div class="schrift">Dein Spielejahr</div><div class="jahr">${esc(y)}</div>${inhalt}</section>
+  <a class="knopf leise" href="#/bestenliste">Zur Bestenliste</a>`;
+  if (alle.length && rueckblickKarte()) konfetti();
 }
 
 // ---------- Sicherung ----------
@@ -704,6 +885,7 @@ function route() {
   if (h[0] === 'spiel') spielSeite(h[1]);
   else if (h[0] === 'eigenes') eigenesForm(h[1] || null);
   else if (h[0] === 'bestenliste') bestenliste();
+  else if (h[0] === 'rueckblick') rueckblick(h[1] || String(new Date().getFullYear()));
   else if (h[0] === 'sicherung') sicherung();
   else if (h[0] === 'neu') setup(null);
   else if (h[0] === 'zaehler') {
