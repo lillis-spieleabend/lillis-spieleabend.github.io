@@ -4,7 +4,7 @@ const CONFIG = {
   titel: 'Lillis Spieleabend',
   anlass: 'Alles Gute zum 20.',
   // Geburtsdatum als 'JJJJ-MM-TT', z. B. '2007-03-14'. Dann gratuliert die Seite jedes Jahr am Geburtstag.
-  geburtstag: '',
+  geburtstag: '2006-12-24',
   widmung: `
     <p>Liebe Lilli,</p>
     <p>alles Gute zum 20. Geburtstag!</p>
@@ -23,7 +23,7 @@ const CONFIG = {
     </ul>
     <p>Solange eine Anleitung oder der Zähler offen ist, bleibt der Bildschirm an. Wenn ihr die Seite auf den Startbildschirm legt, funktioniert sie auch ohne Internet. Wie das geht, steht ganz unten.</p>
     <p>Viel Spaß beim Spielen!</p>`,
-  von: 'Dion'
+  von: 'Juli und Dion'
 };
 
 
