@@ -56,6 +56,8 @@ a.karte:active{transform:scale(.985)}
 .feier{text-align:center;background:var(--hblau)}
 .feier .gruss{font:44px/1.1 var(--schrift);color:var(--bdx)}
 .label{color:var(--creme);font-size:13px;margin:28px 4px 10px;text-transform:uppercase;letter-spacing:.2em;opacity:.85;font-weight:600}
+.filter-info{color:var(--creme);opacity:.75;font-size:13px;margin:10px 4px 0;text-align:center}
+.zuruecksetzen{background:none;border:0;padding:0;color:var(--hblau);font:inherit;text-decoration:underline;cursor:pointer}
 .titel{color:var(--creme);font:40px/1.1 var(--schrift);text-align:center;margin:30px 0 4px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{flex:1;padding:10px 12px;border-radius:999px;border:1px solid rgba(244,236,223,.6);background:transparent;color:var(--creme);font-size:17px;cursor:pointer}
@@ -286,8 +288,23 @@ function drehen(liste) {
 }
 
 // ---------- Startseite ----------
+// Filter nach Schwierigkeit und Länge. Spiele ohne Angabe (z. B. Poker „beliebig“) passen zu jedem Filter.
+let filter = LS.get('filter', { stufe: 'alle', dauer: 'alle' });
+const stufeKlasse = g => !g.schwierigkeit ? null : g.schwierigkeit <= 2 ? 'leicht' : g.schwierigkeit === 3 ? 'mittel' : 'schwer';
+const dauerKlasse = g => {
+  const m = /(\d+)/.exec(g.dauer || '');
+  if (!m) return null;
+  const min = +m[1] * (/Std/.test(g.dauer) ? 60 : 1);
+  return min < 20 ? 'kurz' : min < 45 ? 'mittel' : 'lang';
+};
+const passtFilter = g => passt(g, anzahl)
+  && (filter.stufe === 'alle' || [null, filter.stufe].includes(stufeKlasse(g)))
+  && (filter.dauer === 'alle' || [null, filter.dauer].includes(dauerKlasse(g)));
+const filterAktiv = () => anzahl || filter.stufe !== 'alle' || filter.dauer !== 'alle';
+const chipReihe = (art, werte) => `<div class="chips">${werte.map(([w, t]) =>
+  `<button class="chip${filter[art] === w ? ' an' : ''}" data-f="${art}" data-w="${w}">${t}</button>`).join('')}</div>`;
 function start() {
-  const liste = sortiert().filter(g => passt(g, anzahl));
+  const liste = sortiert().filter(passtFilter);
   const alter = alterHeute();
   clearTimeout(radTimer); dreht = false;
   app.innerHTML = `${kopf()}
@@ -297,12 +314,17 @@ function start() {
   <div class="label">Wie viele spielen mit?</div>
   <div class="chips">${[[0, 'Alle'], [2, '2'], [3, '3'], [4, '4'], [5, '5+']].map(([n, t]) =>
     `<button class="chip${n === anzahl ? ' an' : ''}" data-n="${n}">${t}</button>`).join('')}</div>
+  <div class="label">Wie schwer?</div>
+  ${chipReihe('stufe', [['alle', 'Alle'], ['leicht', 'Leicht'], ['mittel', 'Mittel'], ['schwer', 'Schwer']])}
+  <div class="label">Wie lange?</div>
+  ${chipReihe('dauer', [['alle', 'Alle'], ['kurz', 'Kurz'], ['mittel', 'Mittel'], ['lang', 'Lang']])}
+  <p class="filter-info">Kurz: unter 20 Min. · Mittel: 20 bis 45 Min. · Lang: ab 45 Min.${filterAktiv() ? ' · <button class="zuruecksetzen" id="fz">Filter zurücksetzen</button>' : ''}</p>
   <div class="titel">Was spielen wir heute?</div>
   ${liste.length ? `<div class="rad">
     <div class="rad-dreh" style="transform:rotate(${radDreh}deg)">${radSvg(liste)}</div>
     <svg class="zeiger" viewBox="0 0 34 48"><path d="M17 46 L3 18 A15 15 0 1 1 31 18 Z" fill="#f4ecdf" stroke="#490b1a" stroke-width="2"/><circle cx="17" cy="16" r="5" fill="#490b1a"/></svg>
     <button class="nabe" id="nabe" aria-label="Glücksrad drehen">Dreh!</button></div>`
-    : `<p class="leer">Für diese Spielerzahl gibt es noch kein Spiel.</p>`}
+    : `<p class="leer">Zu dieser Auswahl passt kein Spiel. Probiert es mit weniger Filtern.</p>`}
   <div id="vorschlag"></div>
   <div class="rauten"></div>
   <div class="label">${liste.length} Spiele</div>
@@ -317,7 +339,10 @@ function start() {
   <svg class="fuss" viewBox="0 0 110 20" aria-hidden="true">${farbenReihe("#f4ecdf", "#b9cbe0")}</svg>`;
   const d = app.querySelector('details.anleitung');
   if (d) d.ontoggle = () => { anleitungOffen = d.open; };
-  app.querySelectorAll('.chip').forEach(b => b.onclick = () => { anzahl = +b.dataset.n; LS.set('anzahl', anzahl); start(); });
+  app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { anzahl = +b.dataset.n; LS.set('anzahl', anzahl); start(); });
+  app.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filter[b.dataset.f] = b.dataset.w; LS.set('filter', filter); start(); });
+  const fz = $('#fz');
+  if (fz) fz.onclick = () => { anzahl = 0; filter = { stufe: 'alle', dauer: 'alle' }; LS.set('anzahl', 0); LS.set('filter', filter); start(); };
   const nabe = $('#nabe');
   if (nabe) nabe.onclick = () => drehen(liste);
   if (alter) konfetti();

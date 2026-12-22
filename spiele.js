@@ -13,7 +13,7 @@ const CONFIG = {
   anleitung: `
     <p>Alle Spiele funktionieren mit den Karten und Würfeln aus der Box. Bei jedem Spiel steht oben, was ihr braucht und welche Karten ihr vorher aussortiert. Zurück auf diese Seite kommt ihr jederzeit, indem ihr das Handy an die Box haltet.</p>
     <ul>
-      <li><b>Wie viele spielen mit?</b> Tippt die Spielerzahl an, dann zeigen Glücksrad und Liste nur die Spiele, die dazu passen.</li>
+      <li><b>Filter:</b> Tippt Spielerzahl, Schwierigkeit und Länge an, dann zeigen Glücksrad und Liste nur die Spiele, die dazu passen.</li>
       <li><b>Glücksrad:</b> Antippen und drehen lassen. Wo es stehen bleibt, wird gespielt.</li>
       <li><b>Eure Hausregeln:</b> Unter jeder Anleitung ist Platz für eigene Regeln. Jede Runde spielt Mau Mau ein bisschen anders, also schreibt auf, wie ihr es macht.</li>
       <li><b>Punktezähler:</b> Namen in Sitzreihenfolge eintragen und nach jeder Runde die Punkte. Der Zähler rechnet mit und zeigt, wer führt und wer als Nächstes gibt. Für Kniffel gibt es einen eigenen Block.</li>
