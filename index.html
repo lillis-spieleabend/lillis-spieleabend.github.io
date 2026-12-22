@@ -35,8 +35,7 @@ button{font-family:inherit}
 .streifen{border-radius:22px;padding:26px 14px;background:repeating-linear-gradient(90deg,#5c1124 0 24px,var(--hblau) 24px 48px);
   box-shadow:0 10px 26px rgba(0,0,0,.35);outline:1px solid rgba(244,236,223,.35);outline-offset:5px}
 .etikett{display:block;width:min(100%,300px);margin:0 auto;filter:drop-shadow(0 8px 14px rgba(20,40,65,.35))}
-.etikett .bogen{font:600 13.5px var(--sans);letter-spacing:.24em;fill:var(--bdx)}
-.etikett .bogen.unten{fill:var(--blau);letter-spacing:.5em;font-size:15px}
+.etikett .oben{font:600 13px var(--sans);letter-spacing:.22em;fill:var(--bdx)}
 .etikett .zierde{font-family:var(--schrift);fill:var(--bdx)}
 .etikett .gross{font-family:var(--serif);font-stretch:87.5%;font-weight:600;fill:var(--bdx);letter-spacing:.01em}
 
@@ -92,7 +91,7 @@ textarea{width:100%;padding:10px;font:16px/1.45 var(--sans);border:1px solid #cd
 .anleitung summary{font:600 22px var(--serif);font-stretch:87.5%;color:var(--bdx);cursor:pointer}
 .anleitung[open] summary{margin-bottom:8px}
 .tipp{color:var(--creme);opacity:.85;font-size:15px;text-align:center;margin:24px 8px 0;line-height:1.5}
-.fuss{text-align:center;color:var(--creme);font:30px var(--schrift);opacity:.85;margin-top:6px}
+.fuss{display:block;width:110px;margin:10px auto 0;opacity:.8}
 
 /* Glücksrad */
 .rad{position:relative;width:min(92vw,380px);aspect-ratio:1;margin:14px auto 0}
@@ -112,9 +111,15 @@ textarea{width:100%;padding:10px;font:16px/1.45 var(--sans);border:1px solid #cd
 .zaehler input{width:100%;min-width:0;padding:8px 2px;font-size:17px;text-align:center;border:1px solid #cdc2b0;border-radius:8px;background:#fff}
 .zaehler .summe td{font-weight:700;border-top:2px solid var(--bdx);font-size:18px}
 .zaehler th.gibt{color:var(--bdx)}
-.zaehler th.gibt::after{content:" ♦";font-size:13px}
+.zaehler th.gibt::after{content:" \2666\FE0E";font-size:13px}
 .zaehler td.vorn{background:var(--hblau);color:var(--navy);border-radius:6px}
 .geber{margin:10px 0 0;font-size:16px}
+.block-rahmen{overflow-x:auto;margin:8px -6px}
+.block td,.block th{padding:3px 2px;vertical-align:middle}
+.block td.kat{text-align:left;font-size:14px;white-space:nowrap;padding-right:6px}
+.block select,.block input{width:100%;min-width:44px;padding:6px 2px;font:16px var(--sans);text-align:center;text-align-last:center;border:1px solid #cdc2b0;border-radius:8px;background:#fff;color:var(--t);margin:0;-webkit-appearance:none;appearance:none}
+.block tr.zwischen td{background:#fbf6ee;font-weight:600}
+.block.eng td.kat{font-size:12px}
 .ende{margin-top:16px;padding-top:4px;border-top:1px solid var(--creme2)}
 .ende .chips{margin:8px 0}
 
@@ -184,19 +189,31 @@ function etikettPfad(d) {
   }
   return 'M' + p.join('L') + 'Z';
 }
+// Kartenfarben als Grafik (Schriftzeichen werden auf manchen Handys als Emoji gezeigt), je in einem 20er-Quadrat
+const FARBE = {
+  pik: '<path d="M10 1C17 7 20 10 20 13a4.3 4.3 0 0 1-8.6 1.2L12.6 19H7.4l1.2-4.8A4.3 4.3 0 0 1 0 13C0 10 3 7 10 1Z"/>',
+  herz: '<path d="M10 18C3 12.5 0 9.3 0 5.6a4.6 4.6 0 0 1 10-1.9 4.6 4.6 0 0 1 10 1.9c0 3.7-3 6.9-10 12.4Z"/>',
+  kreuz: '<circle cx="10" cy="5.2" r="4.4"/><circle cx="4.9" cy="11.4" r="4.4"/><circle cx="15.1" cy="11.4" r="4.4"/><path d="M9 11h2l1.6 8H7.4Z"/>',
+  karo: '<path d="M10 0L17 10L10 20L3 10Z"/>'
+};
+function farbenReihe(dunkel, rot) {
+  return ['pik', 'herz', 'kreuz', 'karo'].map((f, i) =>
+    `<g transform="translate(${i * 30} 0)" fill="${i % 2 ? rot : dunkel}">${FARBE[f]}</g>`).join('');
+}
 function kopf() {
+  const [z1, z2] = CONFIG.anlass;
   return `<header class="kopf"><div class="streifen">
   <svg class="etikett" viewBox="0 0 300 400" role="img" aria-label="${esc(CONFIG.titel)}">
-    <defs><path id="bo" d="M52 200 A98 138 0 0 1 248 200"/><path id="bu" d="M66 196 A84 140 0 0 0 234 196"/></defs>
     <path d="${etikettPfad(0)}" fill="#490b1a"/>
     <path d="${etikettPfad(4)}" fill="#f4ecdf"/>
     <path d="${etikettPfad(9)}" fill="none" stroke="#b9cbe0" stroke-width="3.5"/>
     <path d="${etikettPfad(15)}" fill="none" stroke="#490b1a" stroke-width="1.2"/>
-    <text class="bogen"><textPath href="#bo" startOffset="50%" text-anchor="middle">${esc(CONFIG.anlass.toUpperCase())}</textPath></text>
-    <text class="zierde" x="150" y="160" font-size="58" text-anchor="middle">${esc(CONFIG.name)}s</text>
-    <text class="gross" x="150" y="230" font-size="54" text-anchor="middle">SPIELE</text>
-    <text class="gross" x="150" y="284" font-size="54" text-anchor="middle">ABEND</text>
-    <text class="bogen unten"><textPath href="#bu" startOffset="50%" text-anchor="middle">♠♥♣♦</textPath></text>
+    <text class="oben" x="150" y="84" text-anchor="middle">${esc(z1.toUpperCase())}</text>
+    <text class="oben" x="150" y="104" text-anchor="middle">${esc((z2 || '').toUpperCase())}</text>
+    <text class="zierde" x="150" y="170" font-size="56" text-anchor="middle">${esc(CONFIG.name)}s</text>
+    <text class="gross" x="150" y="236" font-size="54" text-anchor="middle">SPIELE</text>
+    <text class="gross" x="150" y="290" font-size="54" text-anchor="middle">ABEND</text>
+    <g transform="translate(103 314) scale(.85)">${farbenReihe('#142841', '#490b1a')}</g>
   </svg></div></header>`;
 }
 
@@ -215,7 +232,7 @@ function konfetti() {
   const farben = ['#f4ecdf', '#b9cbe0', '#798da6', '#e5ded2'];
   for (let i = 0; i < 40; i++) {
     const s = document.createElement('span');
-    s.textContent = '♠♥♣♦'[i % 4];
+    s.textContent = '♠♥♣♦'[i % 4] + '\uFE0E';
     s.style.cssText = `left:${Math.random() * 100}%;color:${farben[i % 4]};font-size:${14 + Math.random() * 18}px;animation-duration:${3 + Math.random() * 3}s;animation-delay:${Math.random() * 1.5}s`;
     box.appendChild(s);
   }
@@ -297,7 +314,7 @@ function start() {
   <a class="knopf" href="#/zaehler">Punktezähler</a>
   <a class="knopf leise" href="#/bestenliste">Bestenliste</a>
   ${istApp ? '' : `<p class="tipp">Tipp: Leg dir diese Seite auf den Startbildschirm. Auf dem iPhone über das Teilen-Symbol und „Zum Home-Bildschirm“, bei Android über das Menü ⋮ und „Zum Startbildschirm hinzufügen“. Dann funktioniert sie auch ohne Internet.</p>`}
-  <div class="fuss">♠ ♥ ♣ ♦</div>`;
+  <svg class="fuss" viewBox="0 0 110 20" aria-hidden="true">${farbenReihe("#f4ecdf", "#b9cbe0")}</svg>`;
   const d = app.querySelector('details.anleitung');
   if (d) d.ontoggle = () => { anleitungOffen = d.open; };
   app.querySelectorAll('.chip').forEach(b => b.onclick = () => { anzahl = +b.dataset.n; LS.set('anzahl', anzahl); start(); });
@@ -331,7 +348,7 @@ function spielSeite(id) {
   <article class="karte"><h2>${esc(g.name)}</h2>
     <div class="tags"><span class="tag">${spielerText(g)}</span>${g.dauer ? `<span class="tag">${esc(g.dauer)}</span>` : ''}<span class="tag${g.eigen ? ' eigen' : ''}">${esc(g.art)}</span>${g.deck ? `<span class="tag">${esc(g.deck)}</span>` : ''}${g.schwierigkeit ? `<span class="tag">Schwierigkeit ${stufe(g)}</span>` : ''}</div>
     ${g.kurz ? `<p>${esc(g.kurz)}</p>` : ''}
-    ${g.aussortieren ? `<div class="hinweis"><b>Karten:</b> ${esc(g.aussortieren)}</div>` : ''}
+    ${g.aussortieren ? `<div class="hinweis"><b>${g.wuerfel ? 'Material' : 'Karten'}:</b> ${esc(g.aussortieren)}</div>` : ''}
     ${inhalt}
     ${g.eigen ? `<a class="knopf klein leise" href="#/eigenes/${g.id}">Spiel bearbeiten</a>` : ''}
   </article>
@@ -419,10 +436,12 @@ function setup(vorwahl) {
   $('#los').onclick = () => {
     const roh = [...app.querySelectorAll('.nm')].map(i => i.value.trim());
     const spieler = roh.filter(Boolean);
-    if (spieler.length < 2) { alert('Bitte mindestens zwei Namen eintragen.'); return; }
-    if (z && z.runden.length) {
+    const gw = finde($('#sp').value);
+    if (spieler.length < (gw && gw.min === 1 ? 1 : 2)) { alert(gw && gw.min === 1 ? 'Bitte mindestens einen Namen eintragen.' : 'Bitte mindestens zwei Namen eintragen.'); return; }
+    if (gw && spieler.length > gw.max && !confirm(`${gw.name} ist für höchstens ${gw.max} Spieler gedacht. Trotzdem starten?`)) return;
+    if (z && fortschritt(z)) {
       const alt = finde(z.spiel);
-      if (!confirm(`Es läuft noch eine Partie (${alt ? alt.name : 'Freie Partie'}, ${z.runden.length} ${z.runden.length === 1 ? 'Runde' : 'Runden'}). Sie wird gelöscht, wenn du eine neue startest. Neue Partie starten?`)) return;
+      if (!confirm(`Es läuft noch eine Partie (${alt ? alt.name : 'Freie Partie'}). Sie wird gelöscht, wenn du eine neue startest. Neue Partie starten?`)) return;
     }
     LS.set('namen', spieler);
     LS.set('partie', { spiel: $('#sp').value, spieler, runden: [], geber: 0 });
@@ -430,28 +449,68 @@ function setup(vorwahl) {
   };
 }
 
+// Kniffel-Block: oberer Block (Einser bis Sechser), unterer Block mit festen oder freien Werten
+const KNIFFEL = [
+  ['Einser', 1], ['Zweier', 2], ['Dreier', 3], ['Vierer', 4], ['Fünfer', 5], ['Sechser', 6],
+  ['Dreierpasch', 'frei'], ['Viererpasch', 'frei'], ['Full House', 25], ['Kleine Straße', 30], ['Große Straße', 40], ['Kniffel', 50], ['Chance', 'frei']
+];
+function kniffelWerte(b) {
+  const s = (a, e) => b.slice(a, e).reduce((x, v) => x + (v || 0), 0);
+  const oben = s(0, 6), bonus = oben >= 63 ? 35 : 0, unten = s(6, 13);
+  return { oben, bonus, unten, gesamt: oben + bonus + unten };
+}
+function kniffelZelle(v, k, p) {
+  const art = KNIFFEL[k][1];
+  if (art === 'frei') return `<input type="number" inputmode="numeric" min="0" max="30" data-k="${k}" data-p="${p}" value="${v === null ? '' : v}" placeholder="–">`;
+  const werte = k < 6 ? [0, 1, 2, 3, 4, 5].map(m => m * art) : [art, 0];
+  return `<select data-k="${k}" data-p="${p}"><option value="">–</option>${werte.map(o => `<option value="${o}"${v === o ? ' selected' : ''}>${o}</option>`).join('')}</select>`;
+}
+const fortschritt = z => z.block ? z.block.reduce((s, b) => s + b.filter(v => v !== null).length, 0) : z.runden.length;
+
 function partie(z) {
   const g = finde(z.spiel);
   const n = z.spieler.length;
-  const summe = z.spieler.map((_, i) => z.runden.reduce((s, r) => s + (Number(r[i]) || 0), 0));
+  const kn = !!(g && g.block === 'kniffel');
+  if (kn && !z.block) z.block = z.spieler.map(() => Array(13).fill(null));
+  const werte = kn ? z.block.map(kniffelWerte) : null;
+  const summe = kn ? werte.map(w => w.gesamt) : z.spieler.map((_, i) => z.runden.reduce((s, r) => s + (Number(r[i]) || 0), 0));
   const weniger = g && g.wenigerGewinnt;
-  const beste = z.runden.length ? (weniger ? Math.min(...summe) : Math.max(...summe)) : null;
+  const begonnen = fortschritt(z) > 0;
+  const beste = begonnen ? (weniger ? Math.min(...summe) : Math.max(...summe)) : null;
   const geber = ((z.geber || 0) + z.runden.length) % n;
+  // Kniffel: am Zug ist, wer die wenigsten Felder gefüllt hat (bei Gleichstand der Erste in Sitzreihenfolge)
+  const gefuellt = kn ? z.block.map(b => b.filter(v => v !== null).length) : [];
+  const amZug = kn ? gefuellt.indexOf(Math.min(...gefuellt)) : -1;
+  const fertig = kn && Math.min(...gefuellt) === 13;
+  const kopfzeile = z.spieler.map((s, i) => `<th${i === (kn ? amZug : geber) && !fertig ? ' class="gibt"' : ''}>${esc(s)}</th>`).join('');
+  const vorn = (s, inhalt) => `<td${begonnen && s === beste ? ' class="vorn"' : ''}>${begonnen && s === beste ? '★ ' : ''}${inhalt}</td>`;
+  const zeile = k => `<tr><td class="kat">${KNIFFEL[k][0]}</td>${z.block.map((b, p) => `<td>${kniffelZelle(b[k], k, p)}</td>`).join('')}</tr>`;
+  const tabelle = kn
+    ? `<div class="block-rahmen"><table class="zaehler block${n > 4 ? ' eng' : ''}"><thead><tr><th></th>${kopfzeile}</tr></thead><tbody>
+      ${[0, 1, 2, 3, 4, 5].map(zeile).join('')}
+      <tr class="zwischen"><td class="kat">Summe oben</td>${werte.map(w => `<td>${w.oben}</td>`).join('')}</tr>
+      <tr class="zwischen"><td class="kat">Bonus <span class="meta">ab 63</span></td>${werte.map(w => `<td>${w.bonus ? 35 : `<span class="meta">noch ${63 - w.oben}</span>`}</td>`).join('')}</tr>
+      ${[6, 7, 8, 9, 10, 11, 12].map(zeile).join('')}
+      <tr class="zwischen"><td class="kat">Summe unten</td>${werte.map(w => `<td>${w.unten}</td>`).join('')}</tr>
+      <tr class="summe"><td class="kat">Gesamt</td>${summe.map(s => vorn(s, s)).join('')}</tr>
+      </tbody></table></div>`
+    : `<table class="zaehler${n > 5 ? ' eng' : ''}"><thead><tr><th></th>${kopfzeile}</tr></thead><tbody>
+      ${z.runden.map((r, k) => `<tr><td class="meta">${k + 1}</td>${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}
+      <tr class="summe"><td>Σ</td>${summe.map(s => vorn(s, s)).join('')}</tr>
+      <tr><td></td>${z.spieler.map(() => `<td><input type="number" inputmode="numeric" class="ein" placeholder="0"></td>`).join('')}</tr>
+      </tbody></table>`;
   app.innerHTML = `<a class="zurueck" href="${g ? '#/spiel/' + g.id : '#/'}">‹ ${g ? esc(g.name) : 'Alle Spiele'}</a>
   <section class="karte"><h2>${g ? esc(g.name) : 'Freie Partie'}</h2>
     ${g && g.zaehlerHinweis ? `<div class="hinweis">${g.eigen ? esc(g.zaehlerHinweis) : g.zaehlerHinweis}</div>` : ''}
-    <div class="geber">Runde ${z.runden.length + 1} · Es gibt: <b>${esc(z.spieler[geber])}</b>
-      <button class="knopf klein leise" id="gw">Anderer Geber</button></div>
-    <table class="zaehler${n > 5 ? ' eng' : ''}"><thead><tr><th></th>${z.spieler.map((s, i) => `<th${i === geber ? ' class="gibt"' : ''}>${esc(s)}</th>`).join('')}</tr></thead><tbody>
-    ${z.runden.map((r, k) => `<tr><td class="meta">${k + 1}</td>${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}
-    <tr class="summe"><td>Σ</td>${summe.map(s => `<td${s === beste ? ' class="vorn"' : ''}>${s === beste ? '★ ' : ''}${s}</td>`).join('')}</tr>
-    <tr><td></td>${z.spieler.map(() => `<td><input type="number" inputmode="numeric" class="ein" placeholder="0"></td>`).join('')}</tr>
-    </tbody></table>
-    ${z.runden.length ? `<p class="meta">★ führt. ${weniger ? 'Bei diesem Spiel gewinnt die niedrigste Summe.' : 'Gewertet wird die höchste Summe.'}</p>` : ''}
-    <button class="knopf" id="ein">Runde eintragen</button>
-    ${z.runden.length ? `<button class="knopf klein leise" id="undo">Letzte Runde löschen</button>` : ''}
+    ${kn ? `<div class="geber">${fertig ? 'Alle Felder sind gefüllt.' : `Runde ${Math.min(...gefuellt) + 1} von 13 · Am Zug: <b>${esc(z.spieler[amZug])}</b>`}</div>`
+      : `<div class="geber">Runde ${z.runden.length + 1} · Es gibt: <b>${esc(z.spieler[geber])}</b>
+      <button class="knopf klein leise" id="gw">Anderer Geber</button></div>`}
+    ${tabelle}
+    ${begonnen ? `<p class="meta">★ führt. ${weniger ? 'Bei diesem Spiel gewinnt die niedrigste Summe.' : 'Gewertet wird die höchste Summe.'}</p>` : ''}
+    ${kn ? '' : '<button class="knopf" id="ein">Runde eintragen</button>'}
+    ${!kn && z.runden.length ? `<button class="knopf klein leise" id="undo">Letzte Runde löschen</button>` : ''}
     <button class="knopf klein leise" id="fertig">Partie beenden</button>
-    <div class="ende" id="ende" hidden>
+    <div class="ende" id="ende"${fertig ? '' : ' hidden'}>
       <h3>Wer hat gewonnen?</h3>
       <p class="meta">Antippen, bei Gleichstand auch mehrere. Der Sieg kommt in die Bestenliste.</p>
       <div class="chips">${z.spieler.map((s, i) => `<button class="chip${beste !== null && summe[i] === beste ? ' an' : ''}" data-s="${i}">${esc(s)}</button>`).join('')}</div>
@@ -459,15 +518,29 @@ function partie(z) {
       <button class="knopf klein leise" id="ohne">Ohne Eintrag beenden</button>
     </div>
   </section>${speicherHinweis()}`;
-  $('#ein').onclick = () => {
-    const felder = [...app.querySelectorAll('.ein')];
-    if (felder.every(f => f.value === '')) return;
-    z.runden.push(felder.map(f => Number(f.value) || 0));
-    LS.set('partie', z); route();
-  };
-  const u = $('#undo');
-  if (u) u.onclick = () => { if (confirm('Letzte Runde löschen?')) { z.runden.pop(); LS.set('partie', z); route(); } };
-  $('#gw').onclick = () => { z.geber = ((z.geber || 0) + 1) % n; LS.set('partie', z); route(); };
+  if (kn) {
+    app.querySelectorAll('.block [data-k]').forEach(f => f.onchange = () => {
+      const k = +f.dataset.k, p = +f.dataset.p, roh = f.value.trim();
+      const v = roh === '' ? null : Number(roh);
+      if (v !== null && KNIFFEL[k][1] === 'frei' && (!Number.isInteger(v) || v < 0 || v > 30 || (v > 0 && v < 5))) {
+        alert('In diesem Feld sind nur 0 (gestrichen) oder 5 bis 30 Punkte möglich.');
+        f.value = z.block[p][k] === null ? '' : z.block[p][k];
+        return;
+      }
+      z.block[p][k] = v;
+      LS.set('partie', z); route();
+    });
+  } else {
+    $('#ein').onclick = () => {
+      const felder = [...app.querySelectorAll('.ein')];
+      if (felder.every(f => f.value === '')) return;
+      z.runden.push(felder.map(f => Number(f.value) || 0));
+      LS.set('partie', z); route();
+    };
+    const u = $('#undo');
+    if (u) u.onclick = () => { if (confirm('Letzte Runde löschen?')) { z.runden.pop(); LS.set('partie', z); route(); } };
+    $('#gw').onclick = () => { z.geber = ((z.geber || 0) + 1) % n; LS.set('partie', z); route(); };
+  }
   $('#fertig').onclick = () => { $('#ende').hidden = false; $('#ende').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => b.classList.toggle('an'));
   $('#sieg').onclick = () => {

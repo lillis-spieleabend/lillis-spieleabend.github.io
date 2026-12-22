@@ -2,21 +2,21 @@
 const CONFIG = {
   name: 'Lilli',
   titel: 'Lillis Spieleabend',
-  anlass: 'Alles Gute zum 20.',
+  anlass: ['Alles Gute', 'zum 20.'],   // zwei Zeilen oben im Etikett
   // Geburtsdatum als 'JJJJ-MM-TT', z. B. '2007-03-14'. Dann gratuliert die Seite jedes Jahr am Geburtstag.
   geburtstag: '2006-12-24',
   widmung: `
     <p>Liebe Lilli,</p>
     <p>alles Gute zum 20. Geburtstag!</p>
-    <p>In dieser Box steckt ein Kartenspiel für viele Abende, ob zu zweit oder mit der ganzen Runde. Damit nie jemand fragen muss, wie das noch mal ging, stehen hier die Regeln zu 16 Kartenspielen. Eigene Spiele kannst du jederzeit ergänzen.</p>
+    <p>In dieser Box stecken Karten und Würfel für viele Abende, ob zu zweit oder mit der ganzen Runde. Damit nie jemand fragen muss, wie das noch mal ging, stehen hier die Regeln zu 16 Kartenspielen und 4 Würfelspielen. Eigene Spiele kannst du jederzeit ergänzen.</p>
     <p>Wenn ihr euch nicht einigen könnt, entscheidet das Glücksrad. Und wer am Ende des Jahres vorn liegt, verrät die Bestenliste.</p>`,
   anleitung: `
-    <p>Alle Spiele funktionieren mit den Karten aus der Box. Bei jedem Spiel steht oben, welche Karten ihr braucht und welche ihr vorher aussortiert. Zurück auf diese Seite kommt ihr jederzeit, indem ihr das Handy an die Box haltet.</p>
+    <p>Alle Spiele funktionieren mit den Karten und Würfeln aus der Box. Bei jedem Spiel steht oben, was ihr braucht und welche Karten ihr vorher aussortiert. Zurück auf diese Seite kommt ihr jederzeit, indem ihr das Handy an die Box haltet.</p>
     <ul>
       <li><b>Wie viele spielen mit?</b> Tippt die Spielerzahl an, dann zeigen Glücksrad und Liste nur die Spiele, die dazu passen.</li>
       <li><b>Glücksrad:</b> Antippen und drehen lassen. Wo es stehen bleibt, wird gespielt.</li>
       <li><b>Eure Hausregeln:</b> Unter jeder Anleitung ist Platz für eigene Regeln. Jede Runde spielt Mau Mau ein bisschen anders, also schreibt auf, wie ihr es macht.</li>
-      <li><b>Punktezähler:</b> Namen in Sitzreihenfolge eintragen und nach jeder Runde die Punkte. Der Zähler rechnet mit und zeigt, wer führt und wer als Nächstes gibt.</li>
+      <li><b>Punktezähler:</b> Namen in Sitzreihenfolge eintragen und nach jeder Runde die Punkte. Der Zähler rechnet mit und zeigt, wer führt und wer als Nächstes gibt. Für Kniffel gibt es einen eigenen Block.</li>
       <li><b>Bestenliste:</b> Am Ende einer Partie tragt ihr ein, wer gewonnen hat. Die Bestenliste zeigt, wer im Jahr die meisten Siege hat und was ihr am häufigsten spielt.</li>
       <li><b>Eigene Spiele:</b> Ganz unten in der Liste könnt ihr Spiele ergänzen, die hier noch fehlen.</li>
       <li><b>Sicherung:</b> Spielstände, Hausregeln und eigene Spiele liegen auf dem Handy, mit dem ihr zählt. Bei einem neuen Handy nehmt ihr sie über die Sicherung mit.</li>
@@ -452,6 +452,114 @@ const SPIELE = [
       <li>Sonst vergleicht sie mit jedem Spieler: Wer mehr hat, bekommt seinen Einsatz von der Bank. Bei Gleichstand oder weniger gewinnt die Bank.</li>
       <li>Danach wechselt die Bank reihum zum nächsten Spieler.</li></ul>`],
     ['Variante Black Jack', '<p>Mit 52 Karten: Bildkarten zählen 10, das Ass 1 oder 11. Jeder bekommt zwei Karten, die hier offen liegen, die Bank muss bis 16 ziehen und ab 17 stehen bleiben. Ein Ass und eine Karte mit Wert 10 (10, Bube, Dame, König) als erste zwei Karten sind ein Black Jack und werden 3 zu 2 ausgezahlt.</p>']
+  ]
+}
+,
+
+// ---------- Würfelspiele (5 Würfel aus der Box) ----------
+
+{
+  id: 'kniffel', name: 'Kniffel', min: 1, max: 6, dauer: '30 bis 45 Min.', art: 'Würfelspiel', deck: '5 Würfel', wuerfel: true, schwierigkeit: 1, block: 'kniffel',
+  kurz: 'Fünf Würfel, drei Würfe pro Zug, 13 Felder: Kombinationen sammeln und den Block füllen.',
+  aussortieren: 'Die 5 Würfel aus der Box. Den Block mit allen Feldern gibt es im Punktezähler, Papier und Stift braucht ihr nicht.',
+  zaehlerHinweis: 'Nach jedem Zug beim Spieler das passende Feld antippen und den Wert wählen. Wer ein Feld streichen muss, wählt 0. Summen und Bonus rechnet der Block selbst.',
+  abschnitte: [
+    ['Ziel', '<p>Nach 13 Runden die meisten Punkte auf dem Block haben. In jeder Runde füllt jeder genau ein Feld.</p>'],
+    ['Ein Zug', `<ul>
+      <li>Wer dran ist, würfelt mit allen fünf Würfeln.</li>
+      <li>Danach darf er beliebig viele Würfel liegen lassen und mit den übrigen noch einmal würfeln. Insgesamt sind höchstens drei Würfe erlaubt. Liegen gelassene Würfel dürfen beim nächsten Wurf wieder mitgewürfelt werden.</li>
+      <li>Nach dem letzten Wurf trägt er das Ergebnis in ein freies Feld seiner Wahl ein. Passt es nirgends oder will er es nicht nutzen, streicht er ein freies Feld mit 0.</li>
+      <li>Danach ist der linke Nachbar dran.</li></ul>`],
+    ['Oberer Block', `<p>Einser bis Sechser: Es zählen nur die Würfel mit dieser Augenzahl. Drei Vieren im Feld Vierer ergeben also 12.</p>
+      <p><b>Bonus:</b> Wer im oberen Block zusammen mindestens 63 Punkte hat, bekommt 35 Punkte dazu. 63 entspricht drei gleichen Würfeln in jedem Feld.</p>`],
+    ['Unterer Block', `<table><tr><th>Feld</th><th>Bedingung</th><th>Punkte</th></tr>
+      <tr><td>Dreierpasch</td><td>mindestens drei gleiche</td><td>alle Augen</td></tr>
+      <tr><td>Viererpasch</td><td>mindestens vier gleiche</td><td>alle Augen</td></tr>
+      <tr><td>Full House</td><td>drei gleiche und zwei andere gleiche</td><td>25</td></tr>
+      <tr><td>Kleine Straße</td><td>vier aufeinanderfolgende Zahlen</td><td>30</td></tr>
+      <tr><td>Große Straße</td><td>fünf aufeinanderfolgende Zahlen</td><td>40</td></tr>
+      <tr><td>Kniffel</td><td>fünf gleiche</td><td>50</td></tr>
+      <tr><td>Chance</td><td>beliebig</td><td>alle Augen</td></tr></table>`],
+    ['Spielende', '<p>Sind alle 13 Felder gefüllt, werden oberer Block mit Bonus und unterer Block addiert. Die höchste Summe gewinnt.</p>'],
+    ['Beliebte Hausregeln', `<ul>
+      <li>Weitere Kniffel: Wer schon 50 Punkte im Feld Kniffel hat und noch einen Kniffel würfelt, bekommt 50 Bonuspunkte und trägt den Wurf zusätzlich in ein freies Feld ein. Den Bonus rechnet ihr am Ende dazu.</li>
+      <li>Joker: Ist das Feld Kniffel schon belegt, zählt ein weiterer Kniffel auch als Full House oder Straße.</li>
+      <li>Von oben nach unten: Die Felder müssen der Reihe nach gefüllt werden. Das macht das Spiel deutlich schwerer.</li></ul>`]
+  ]
+},
+
+{
+  id: 'zehntausend', name: 'Zehntausend', min: 2, max: 8, dauer: '30 bis 60 Min.', art: 'Würfelspiel', deck: '5 Würfel', wuerfel: true, schwierigkeit: 2,
+  kurz: 'Weiterwürfeln oder Punkte sichern? Wer zu gierig ist, verliert alles aus diesem Zug.',
+  aussortieren: 'Die 5 Würfel aus der Box.',
+  zaehlerHinweis: 'Nach jedem Zug die gesicherten Punkte eintragen, nach einem Fehlwurf 0. Wer zuerst 10.000 erreicht, beendet die Runde.',
+  abschnitte: [
+    ['Ziel', '<p>Als Erstes 10.000 Punkte sammeln.</p>'],
+    ['Punkte', `<table><tr><th>Wurf</th><th>Punkte</th></tr>
+      <tr><td>eine 1</td><td>100</td></tr>
+      <tr><td>eine 5</td><td>50</td></tr>
+      <tr><td>drei Einsen</td><td>1.000</td></tr>
+      <tr><td>drei gleiche (2 bis 6)</td><td>Augenzahl × 100, also drei Vieren 400</td></tr>
+      <tr><td>vier gleiche</td><td>doppelter Wert von drei gleichen</td></tr>
+      <tr><td>fünf gleiche</td><td>vierfacher Wert von drei gleichen</td></tr>
+      <tr><td>Straße 1 bis 5 oder 2 bis 6</td><td>500</td></tr></table>
+      <p class="meta">Gleiche Würfel und Straßen zählen nur, wenn sie in einem einzigen Wurf fallen. Zweier, Dreier, Vierer und Sechser bringen allein nichts.</p>`],
+    ['Ein Zug', `<ul>
+      <li>Wer dran ist, würfelt mit allen fünf Würfeln.</li>
+      <li>Nach jedem Wurf muss er mindestens einen Würfel, der Punkte bringt, herauslegen. Er darf auch mehrere herauslegen.</li>
+      <li>Dann entscheidet er: aufhören und die Punkte dieses Zuges aufschreiben lassen, oder mit den übrigen Würfeln weiterwürfeln.</li>
+      <li>Bringt ein Wurf keinen einzigen Punkt, ist der Zug vorbei. Alle Punkte aus diesem Zug sind verloren.</li>
+      <li>Hat er alle fünf Würfel herausgelegt, darf er mit allen fünf neu würfeln und weitersammeln.</li></ul>`],
+    ['Spielende', '<p>Wer zuerst 10.000 Punkte erreicht, beendet die Runde. Damit alle gleich oft dran waren, spielen die übrigen die Runde noch zu Ende. Dann gewinnt die höchste Summe.</p>'],
+    ['Beliebte Hausregeln', `<ul>
+      <li>Einstieg: Punkte zählen erst, wenn man in einem Zug mindestens 350 geschafft hat. Danach zählt jeder Zug.</li>
+      <li>Die Straße zählt bei manchen 1.000 statt 500.</li>
+      <li>Übernehmen: Wer aufhört, gibt die übrigen Würfel weiter. Der Nächste darf damit weiterwürfeln und die Punkte übernehmen, oder er beginnt neu mit allen fünf.</li></ul>`]
+  ]
+},
+
+{
+  id: 'maexchen', name: 'Mäxchen', min: 3, max: 10, dauer: '15 bis 30 Min.', art: 'Würfelspiel', deck: '2 Würfel', wuerfel: true, schwierigkeit: 1,
+  kurz: 'Verdeckt würfeln, eine höhere Zahl ansagen und hoffen, dass niemand nachsieht. Das Bluffspiel mit zwei Würfeln.',
+  aussortieren: '2 der 5 Würfel. Dazu ein Becher oder der Deckel der Box, unter dem man verdeckt würfeln kann, und für jeden 3 Leben, zum Beispiel Streichhölzer.',
+  zaehlerHinweis: 'Wer als Letzter noch Leben hat, bekommt 1 Punkt. Die Leben zählt ihr mit Streichhölzern.',
+  abschnitte: [
+    ['Ziel', '<p>Möglichst lange Leben behalten. Wer zuletzt noch Leben hat, gewinnt.</p>'],
+    ['Werte', `<p>Die höhere Augenzahl ist immer die Zehnerstelle: Eine 3 und eine 1 ergeben 31, eine 2 und eine 6 ergeben 62. Von niedrig nach hoch:</p>
+      <ol><li>31, 32, 41, 42, 43, 51, 52, 53, 54, 61, 62, 63, 64, 65</li>
+      <li>Pasche: 11, 22, 33, 44, 55, 66</li>
+      <li>Mäxchen: 21, der höchste Wurf</li></ol>`],
+    ['Ablauf', `<ul>
+      <li>Wer beginnt, würfelt verdeckt, schaut allein nach und schiebt den verdeckten Wurf zum linken Nachbarn. Dabei sagt er eine Zahl an. Sie darf stimmen oder gelogen sein.</li>
+      <li>Der Nachbar entscheidet: glauben oder aufdecken.</li>
+      <li><b>Glauben:</b> Er würfelt selbst verdeckt und muss eine höhere Zahl ansagen als sein Vorgänger, egal was er wirklich hat. Dann schiebt er weiter.</li>
+      <li><b>Aufdecken:</b> Liegt weniger unter dem Becher als angesagt, verliert der Ansager ein Leben. Liegt dort mindestens die angesagte Zahl, verliert der Aufdecker ein Leben.</li>
+      <li>Wer ein Leben verloren hat, beginnt die nächste Runde. Er muss dann nichts überbieten.</li></ul>`],
+    ['Mäxchen', '<p>Wird Mäxchen angesagt, kann niemand mehr überbieten. Der Nächste deckt auf oder gibt sich geschlagen und verliert ein Leben. Bei Mäxchen zählt die Strafe meist doppelt: Wer ein echtes Mäxchen aufdeckt oder beim Mäxchen-Bluff erwischt wird, verliert zwei Leben.</p>'],
+    ['Beliebte Hausregeln', `<ul>
+      <li>Blind weitergeben: Wer glaubt, darf den Wurf auch ungesehen und ohne neu zu würfeln weiterschieben. Er muss trotzdem höher ansagen.</li>
+      <li>Wer seine Ansage vergisst oder zu niedrig ansagt, verliert sofort ein Leben.</li></ul>`]
+  ]
+},
+
+{
+  id: 'wuerfelpoker', name: 'Würfelpoker', min: 2, max: 8, dauer: '15 bis 30 Min.', art: 'Würfelspiel', deck: '5 Würfel', wuerfel: true, schwierigkeit: 1,
+  kurz: 'Poker mit fünf Würfeln: bis zu dreimal würfeln und am Ende die beste Hand der Runde haben.',
+  aussortieren: 'Die 5 Würfel aus der Box. Wer mit Einsatz spielt, braucht Spielgeld, zum Beispiel Gummibärchen.',
+  zaehlerHinweis: 'Wer eine Runde gewinnt, bekommt 1 Punkt. Mit Einsatz tragt ihr am Ende das Spielgeld ein.',
+  abschnitte: [
+    ['Ziel', '<p>In jeder Runde die beste Hand würfeln. Wer die meisten Runden gewinnt, gewinnt das Spiel.</p>'],
+    ['Ablauf', `<ul>
+      <li>Reihum hat jeder einen Zug mit bis zu drei Würfen.</li>
+      <li>Nach jedem Wurf darf man beliebige Würfel liegen lassen und den Rest neu würfeln, wie bei Kniffel.</li>
+      <li>Wer anfängt, gibt die Zahl der Würfe vor. Hört er schon nach dem ersten oder zweiten Wurf auf, dürfen die anderen in dieser Runde auch nur so oft würfeln.</li>
+      <li>Waren alle dran, gewinnt die beste Hand die Runde. Der Gewinner beginnt die nächste.</li></ul>`],
+    ['Rangfolge', `<p>Von hoch nach niedrig:</p>
+      <ol><li>Fünf gleiche</li><li>Vier gleiche</li><li>Straße: 1 bis 5 oder 2 bis 6</li><li>Full House: drei gleiche und zwei andere gleiche</li>
+      <li>Drei gleiche</li><li>Zwei Paare</li><li>Ein Paar</li><li>Nichts davon</li></ol>
+      <p>Bei gleicher Hand gewinnt die höhere Augenzahl, also zum Beispiel ein Paar Sechsen gegen ein Paar Fünfen und die Straße 2 bis 6 gegen 1 bis 5. Ist alles gleich, entscheidet ein Stechen mit einem Wurf.</p>
+      <p class="meta">Manche werten das Full House höher als die Straße. Am besten vorher absprechen.</p>`],
+    ['Variante', '<p>Mit Einsatz: Vor jeder Runde zahlt jeder einen Einsatz in die Mitte. Der Gewinner der Runde bekommt alles.</p>']
   ]
 }
 
