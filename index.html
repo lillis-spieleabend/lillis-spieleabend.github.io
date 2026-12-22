@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#490b1a">
+<title>Lillis Spieleabend</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="schriften/playfair.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="schriften/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spieleabend">
+<style>
+@font-face{font-family:"Playfair";src:url(schriften/playfair.woff2) format("woff2");font-weight:300 900;font-stretch:87.5% 112.5%;font-display:swap}
+@font-face{font-family:"Pinyon Script";src:url(schriften/pinyon-script.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Manrope";src:url(schriften/manrope.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{
+  --bdx:#490b1a;--bdx2:#6b1a2c;--navy:#142841;--blau:#798da6;--hblau:#b9cbe0;
+  --creme:#f4ecdf;--creme2:#e5ded2;--t:#142841;--m:#5b6a80;
+  --serif:"Playfair",Georgia,"Times New Roman",serif;--schrift:"Pinyon Script","Snell Roundhand",cursive;
+  --sans:"Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--t);background:var(--bdx) url(blumen.svg) 0 0/420px 520px;font:17px/1.55 var(--sans)}
+main{max-width:680px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 48px}
+h1,h2,h3{font-family:var(--serif);font-stretch:87.5%;font-weight:600;line-height:1.15}
+button{font-family:inherit}
+
+/* Kopf mit Streifen und Etikett */
+.kopf{margin:6px 0 0}
+.streifen{border-radius:22px;padding:26px 14px;background:repeating-linear-gradient(90deg,#5c1124 0 24px,var(--hblau) 24px 48px);
+  box-shadow:0 10px 26px rgba(0,0,0,.35);outline:1px solid rgba(244,236,223,.35);outline-offset:5px}
+.etikett{display:block;width:min(100%,300px);margin:0 auto;filter:drop-shadow(0 8px 14px rgba(20,40,65,.35))}
+.etikett .bogen{font:600 13.5px var(--sans);letter-spacing:.24em;fill:var(--bdx)}
+.etikett .bogen.unten{fill:var(--blau);letter-spacing:.5em;font-size:15px}
+.etikett .zierde{font-family:var(--schrift);fill:var(--bdx)}
+.etikett .gross{font-family:var(--serif);font-stretch:87.5%;font-weight:600;fill:var(--bdx);letter-spacing:.01em}
+
+/* Rautenband */
+.rauten{height:22px;margin:30px 2px;border-radius:5px;opacity:.95;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='22'%3E%3Crect width='16' height='22' fill='%23f4ecdf'/%3E%3Cpath d='M8 0L16 11L8 22L0 11Z' fill='%236b1a2c'/%3E%3C/svg%3E") repeat-x 0 0/16px 22px}
+
+/* Karten */
+.karte{display:block;background:var(--creme);border-radius:16px;padding:20px 18px;margin:16px 0;color:inherit;text-decoration:none;
+  box-shadow:0 8px 20px rgba(0,0,0,.28);outline:1px solid rgba(244,236,223,.28);outline-offset:4px}
+a.karte{transition:transform .15s}
+a.karte:active{transform:scale(.985)}
+.karte h2{margin:0 0 6px;font-size:30px;color:var(--bdx)}
+.karte h3{font-size:22px;margin:24px 0 6px;color:var(--bdx);border-bottom:1px solid var(--creme2);padding-bottom:4px}
+.karte p{margin:.5em 0}
+.widmung{font-family:var(--serif);font-size:18px;line-height:1.6}
+.widmung .von{text-align:right;font:34px/1.2 var(--schrift);color:var(--bdx);margin:10px 4px 0}
+.feier{text-align:center;background:var(--hblau)}
+.feier .gruss{font:44px/1.1 var(--schrift);color:var(--bdx)}
+.label{color:var(--creme);font-size:13px;margin:28px 4px 10px;text-transform:uppercase;letter-spacing:.2em;opacity:.85;font-weight:600}
+.titel{color:var(--creme);font:40px/1.1 var(--schrift);text-align:center;margin:30px 0 4px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{flex:1;padding:10px 12px;border-radius:999px;border:1px solid rgba(244,236,223,.6);background:transparent;color:var(--creme);font-size:17px;cursor:pointer}
+.chip.an{background:var(--hblau);border-color:var(--hblau);color:var(--navy);font-weight:700}
+.karte .chip{flex:0 0 auto;border-color:var(--blau);color:var(--navy)}
+.karte .chip.an{background:var(--bdx);border-color:var(--bdx);color:var(--creme)}
+.knopf{display:block;width:100%;padding:15px;border:0;border-radius:14px;background:var(--creme);color:var(--bdx);font:600 21px var(--serif);font-stretch:87.5%;
+  cursor:pointer;margin-top:14px;box-shadow:0 4px 12px rgba(0,0,0,.3);text-align:center;text-decoration:none;letter-spacing:.02em}
+.knopf.leise{background:transparent;color:var(--creme);border:1px solid rgba(244,236,223,.6);box-shadow:none;font-size:18px}
+.karte .knopf{background:var(--bdx);color:var(--creme);box-shadow:none}
+.karte .knopf.leise{background:transparent;color:var(--bdx);border:1px solid var(--bdx)}
+.knopf.klein{display:inline-block;width:auto;padding:9px 16px;font-size:17px;margin:8px 6px 0 0}
+.meta{color:var(--m);font-size:14px}
+.zurueck{color:var(--creme);text-decoration:none;display:inline-block;padding:12px 4px 0;font-size:16px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tag{background:var(--creme2);border-radius:6px;padding:2px 9px;font-size:14px;color:var(--navy)}
+.tag.eigen,.eigen-marke{background:var(--hblau);color:var(--navy)}
+.eigen-marke{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;vertical-align:middle;margin-left:6px}
+.hinweis{background:#fbf6ee;border-left:4px solid var(--blau);padding:10px 12px;border-radius:6px;margin:12px 0;font-size:16px}
+ul,ol{padding-left:22px;margin:.4em 0}
+li{margin:4px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
+td,th{border-bottom:1px solid var(--creme2);padding:6px 4px;text-align:left;vertical-align:top}
+.stufe{color:var(--bdx);letter-spacing:2px;font-size:13px}
+.zufall{animation:auf .5s ease-out}
+@keyframes auf{from{transform:perspective(600px) rotateY(90deg);opacity:0}to{transform:none;opacity:1}}
+label{display:block;margin-top:14px;font-size:15px;color:var(--m)}
+label.haken{display:flex;gap:10px;align-items:center;color:var(--t)}
+label.haken input{width:22px;height:22px;accent-color:var(--bdx)}
+input[type=text],input[type=number],input[type=date],select{width:100%;padding:10px;font:17px var(--sans);border:1px solid #cdc2b0;border-radius:8px;background:#fff;margin:4px 0;color:var(--t)}
+textarea{width:100%;padding:10px;font:16px/1.45 var(--sans);border:1px solid #cdc2b0;border-radius:8px;background:#fff;margin:4px 0;resize:vertical;color:var(--t)}
+.zwei{display:flex;gap:10px}.zwei>div{flex:1}
+.anleitung summary{font:600 22px var(--serif);font-stretch:87.5%;color:var(--bdx);cursor:pointer}
+.anleitung[open] summary{margin-bottom:8px}
+.tipp{color:var(--creme);opacity:.85;font-size:15px;text-align:center;margin:24px 8px 0;line-height:1.5}
+.fuss{text-align:center;color:var(--creme);font:30px var(--schrift);opacity:.85;margin-top:6px}
+
+/* Glücksrad */
+.rad{position:relative;width:min(92vw,380px);aspect-ratio:1;margin:14px auto 0}
+.rad-dreh{position:absolute;inset:0;transition:transform 4.6s cubic-bezier(.12,.6,.08,1)}
+.rad-dreh svg{display:block;width:100%;height:100%;filter:drop-shadow(0 10px 18px rgba(0,0,0,.4))}
+.rad text{font-family:var(--sans);font-weight:700}
+.zeiger{position:absolute;left:50%;top:-10px;width:34px;height:48px;transform:translateX(-50%);filter:drop-shadow(0 3px 4px rgba(0,0,0,.35));pointer-events:none}
+.nabe{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:27%;aspect-ratio:1;border-radius:50%;border:3px solid var(--creme);
+  background:var(--bdx);color:var(--creme);font:600 22px var(--serif);font-stretch:87.5%;letter-spacing:.04em;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.nabe:active{transform:translate(-50%,-50%) scale(.96)}
+.nabe:disabled{cursor:default}
+.leer{color:var(--creme);text-align:center;opacity:.85}
+
+/* Punktezähler */
+.zaehler th,.zaehler td{text-align:center}
+.zaehler.eng{font-size:13px}
+.zaehler input{width:100%;min-width:0;padding:8px 2px;font-size:17px;text-align:center;border:1px solid #cdc2b0;border-radius:8px;background:#fff}
+.zaehler .summe td{font-weight:700;border-top:2px solid var(--bdx);font-size:18px}
+.zaehler th.gibt{color:var(--bdx)}
+.zaehler th.gibt::after{content:" ♦";font-size:13px}
+.zaehler td.vorn{background:var(--hblau);color:var(--navy);border-radius:6px}
+.geber{margin:10px 0 0;font-size:16px}
+.ende{margin-top:16px;padding-top:4px;border-top:1px solid var(--creme2)}
+.ende .chips{margin:8px 0}
+
+/* Bestenliste */
+.rang td{vertical-align:middle;font-size:17px;padding:8px 4px}
+.rang td.siege{text-align:right;font:600 24px var(--serif);color:var(--bdx)}
+.platz{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--creme2);font:600 16px var(--serif);color:var(--navy)}
+.p1{background:var(--bdx);color:var(--creme)}.p2{background:var(--navy);color:var(--creme)}.p3{background:var(--blau);color:#fff}
+.kacheln{display:flex;gap:10px;margin:12px 0}
+.kachel{flex:1;background:#fbf6ee;border-radius:12px;padding:10px;text-align:center}
+.kachel .zahl{font:600 30px/1.1 var(--serif);color:var(--bdx);font-stretch:87.5%}
+.kachel .was{font-size:13px;color:var(--m)}
+.verlauf li{list-style:none;display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--creme2);padding:6px 0;margin:0}
+.verlauf{padding:0}
+.verlauf .wer{flex:1}
+.weg{border:0;background:none;color:var(--m);font-size:20px;cursor:pointer;padding:0 6px}
+
+/* Konfetti am Geburtstag */
+.konfetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+.konfetti span{position:absolute;top:-40px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.rad-dreh{transition-duration:.6s}.konfetti{display:none}.zufall{animation:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="spiele.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = {
+  get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const pad = n => String(n).padStart(2, '0');
+const heute = () => { const t = new Date(); return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); };
+const datumText = d => `${+d.slice(8, 10)}.${+d.slice(5, 7)}.${d.slice(0, 4)}`;
+const spielerText = g => g.min === g.max ? g.min + ' Spieler' : g.min + ' bis ' + g.max + ' Spieler';
+const passt = (g, n) => !n || (n === 5 ? g.max >= 5 : g.min <= n && g.max >= n);
+const stufe = g => g.schwierigkeit ? `<span class="stufe" title="Schwierigkeit ${g.schwierigkeit} von 5">${'●'.repeat(g.schwierigkeit)}${'○'.repeat(5 - g.schwierigkeit)}</span>` : '';
+const geh = h => { if (location.hash === h) route(); else location.hash = h; };
+const istApp = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+// Eigene Spiele liegen im Speicher des Handys und werden wie die festen Spiele behandelt
+const eigene = () => LS.get('eigeneSpiele', []).map(e => ({ ...e, eigen: true, art: 'Eigenes Spiel', deck: '', aussortieren: e.karten, abschnitte: [] }));
+const alle = () => [...SPIELE, ...eigene()];
+const sortiert = () => alle().sort((a, b) => a.name.localeCompare(b.name, 'de'));
+const finde = id => alle().find(g => g.id === id);
+
+let anzahl = LS.get('anzahl', 0);
+let letzter = null;
+let anleitungOffen = !LS.get('gesehen', false);
+LS.set('gesehen', true);
+
+// ---------- Kopf: gestreiftes Feld mit Etikett ----------
+function etikettPfad(d) {
+  const cx = 150, cy = 200, a = 132 - d, b = 184 - d, p = [];
+  const glocke = (w, mitte, breite) => Math.exp(-((((w - mitte + 540) % 360 - 180) / breite) ** 2));
+  for (let w = 0; w < 360; w += 1.5) {
+    const r = w * Math.PI / 180;
+    let rad = a * b / Math.sqrt((b * Math.cos(r)) ** 2 + (a * Math.sin(r)) ** 2);
+    rad += 11 * (glocke(w, 90, 10) + glocke(w, 270, 10));
+    rad -= 15 * (glocke(w, 50, 7) + glocke(w, 130, 7) + glocke(w, 230, 7) + glocke(w, 310, 7));
+    rad -= 5 * (glocke(w, 0, 14) + glocke(w, 180, 14));
+    p.push((cx + rad * Math.cos(r)).toFixed(1) + ' ' + (cy + rad * Math.sin(r)).toFixed(1));
+  }
+  return 'M' + p.join('L') + 'Z';
+}
+function kopf() {
+  return `<header class="kopf"><div class="streifen">
+  <svg class="etikett" viewBox="0 0 300 400" role="img" aria-label="${esc(CONFIG.titel)}">
+    <defs><path id="bo" d="M52 200 A98 138 0 0 1 248 200"/><path id="bu" d="M66 196 A84 140 0 0 0 234 196"/></defs>
+    <path d="${etikettPfad(0)}" fill="#490b1a"/>
+    <path d="${etikettPfad(4)}" fill="#f4ecdf"/>
+    <path d="${etikettPfad(9)}" fill="none" stroke="#b9cbe0" stroke-width="3.5"/>
+    <path d="${etikettPfad(15)}" fill="none" stroke="#490b1a" stroke-width="1.2"/>
+    <text class="bogen"><textPath href="#bo" startOffset="50%" text-anchor="middle">${esc(CONFIG.anlass.toUpperCase())}</textPath></text>
+    <text class="zierde" x="150" y="160" font-size="58" text-anchor="middle">${esc(CONFIG.name)}s</text>
+    <text class="gross" x="150" y="230" font-size="54" text-anchor="middle">SPIELE</text>
+    <text class="gross" x="150" y="284" font-size="54" text-anchor="middle">ABEND</text>
+    <text class="bogen unten"><textPath href="#bu" startOffset="50%" text-anchor="middle">♠♥♣♦</textPath></text>
+  </svg></div></header>`;
+}
+
+// ---------- Geburtstag ----------
+function alterHeute() {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(CONFIG.geburtstag || '');
+  if (!m) return 0;
+  const t = new Date();
+  return (t.getMonth() + 1 === +m[2] && t.getDate() === +m[3]) ? t.getFullYear() - +m[1] : 0;
+}
+function konfetti() {
+  if (LS.get('konfetti', '') === heute()) return;
+  LS.set('konfetti', heute());
+  const box = document.createElement('div');
+  box.className = 'konfetti';
+  const farben = ['#f4ecdf', '#b9cbe0', '#798da6', '#e5ded2'];
+  for (let i = 0; i < 40; i++) {
+    const s = document.createElement('span');
+    s.textContent = '♠♥♣♦'[i % 4];
+    s.style.cssText = `left:${Math.random() * 100}%;color:${farben[i % 4]};font-size:${14 + Math.random() * 18}px;animation-duration:${3 + Math.random() * 3}s;animation-delay:${Math.random() * 1.5}s`;
+    box.appendChild(s);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 8000);
+}
+
+// ---------- Glücksrad ----------
+const FELDER = [['#142841', '#f4ecdf'], ['#f4ecdf', '#490b1a'], ['#6b1a2c', '#f4ecdf'], ['#b9cbe0', '#142841']];
+let radDreh = 0, radTimer = null, dreht = false;
+function radSvg(liste) {
+  const n = liste.length, C = 170, R = 154, s = 360 / n;
+  const pt = (w, r) => { const x = w * Math.PI / 180; return (C + r * Math.cos(x)).toFixed(2) + ' ' + (C + r * Math.sin(x)).toFixed(2); };
+  const gr = n <= 6 ? 17 : n <= 10 ? 15 : n <= 16 ? 12.5 : 10.5;
+  let f = '';
+  liste.forEach((g, i) => {
+    let [bg, fg] = FELDER[i % 4];
+    if (i === n - 1 && n > 1 && i % 4 === 0) [bg, fg] = FELDER[2];
+    const a0 = i * s, a1 = (i + 1) * s;
+    f += n === 1 ? `<circle cx="${C}" cy="${C}" r="${R}" fill="${bg}"/>`
+      : `<path d="M${C} ${C}L${pt(a0, R)}A${R} ${R} 0 ${s > 180 ? 1 : 0} 1 ${pt(a1, R)}Z" fill="${bg}"/>`;
+    const name = g.name.length > 17 ? g.name.slice(0, 16) + '…' : g.name;
+    f += `<text transform="rotate(${(a0 + s / 2).toFixed(2)} ${C} ${C})" x="${C + R - 12}" y="${C}" fill="${fg}" font-size="${gr}" text-anchor="end" dominant-baseline="central">${esc(name)}</text>`;
+  });
+  let punkte = '';
+  for (let i = 0; i < 32; i++) punkte += `<circle cx="${pt(i * 11.25, R + 8).split(' ')[0]}" cy="${pt(i * 11.25, R + 8).split(' ')[1]}" r="2.4" fill="${i % 2 ? '#b9cbe0' : '#490b1a'}"/>`;
+  return `<svg viewBox="0 0 340 340" aria-hidden="true"><circle cx="${C}" cy="${C}" r="${R + 15}" fill="#f4ecdf"/>
+    <circle cx="${C}" cy="${C}" r="${R + 15}" fill="none" stroke="#490b1a" stroke-width="1.5"/>${punkte}${f}
+    <circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="#f4ecdf" stroke-width="2"/></svg>`;
+}
+function drehen(liste) {
+  if (dreht || !liste.length) return;
+  const pool = liste.length > 1 ? liste.filter(g => g.id !== letzter) : liste;
+  const g = pool[Math.floor(Math.random() * pool.length)];
+  const i = liste.indexOf(g), s = 360 / liste.length;
+  const ziel = ((270 - (i + 0.5) * s - radDreh) % 360 + 360) % 360;
+  radDreh += 360 * 5 + ziel + (Math.random() - 0.5) * s * 0.6;
+  dreht = true; letzter = g.id;
+  $('#nabe').disabled = true;
+  $('#vorschlag').innerHTML = '';
+  $('.rad-dreh').style.transform = `rotate(${radDreh}deg)`;
+  const ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  radTimer = setTimeout(() => {
+    dreht = false;
+    $('#nabe').disabled = false;
+    if (navigator.vibrate) navigator.vibrate(40);
+    $('#vorschlag').innerHTML = `<div class="karte zufall"><div class="meta">Heute spielt ihr</div><h2>${esc(g.name)}</h2>
+      <div class="meta">${spielerText(g)}${g.dauer ? ' · ' + esc(g.dauer) : ''}${g.schwierigkeit ? ' · Schwierigkeit ' + stufe(g) : ''}</div><p>${esc(g.kurz)}</p>
+      <a class="knopf klein" href="#/spiel/${g.id}">Zur Anleitung</a></div>`;
+  }, ruhig ? 700 : 4700);
+}
+
+// ---------- Startseite ----------
+function start() {
+  const liste = sortiert().filter(g => passt(g, anzahl));
+  const alter = alterHeute();
+  clearTimeout(radTimer); dreht = false;
+  app.innerHTML = `${kopf()}
+  ${alter ? `<section class="karte feier"><div class="gruss">Alles Gute, ${esc(CONFIG.name)}!</div><p>Heute wirst du ${alter}. Zeit für eine Runde.</p></section>` : ''}
+  <section class="karte widmung">${CONFIG.widmung}<p class="von">${esc(CONFIG.von)}</p></section>
+  ${CONFIG.anleitung ? `<details class="karte anleitung"${anleitungOffen ? ' open' : ''}><summary>So funktioniert diese Seite</summary>${CONFIG.anleitung}</details>` : ''}
+  <div class="label">Wie viele spielen mit?</div>
+  <div class="chips">${[[0, 'Alle'], [2, '2'], [3, '3'], [4, '4'], [5, '5+']].map(([n, t]) =>
+    `<button class="chip${n === anzahl ? ' an' : ''}" data-n="${n}">${t}</button>`).join('')}</div>
+  <div class="titel">Was spielen wir heute?</div>
+  ${liste.length ? `<div class="rad">
+    <div class="rad-dreh" style="transform:rotate(${radDreh}deg)">${radSvg(liste)}</div>
+    <svg class="zeiger" viewBox="0 0 34 48"><path d="M17 46 L3 18 A15 15 0 1 1 31 18 Z" fill="#f4ecdf" stroke="#490b1a" stroke-width="2"/><circle cx="17" cy="16" r="5" fill="#490b1a"/></svg>
+    <button class="nabe" id="nabe" aria-label="Glücksrad drehen">Dreh!</button></div>`
+    : `<p class="leer">Für diese Spielerzahl gibt es noch kein Spiel.</p>`}
+  <div id="vorschlag"></div>
+  <div class="rauten"></div>
+  <div class="label">${liste.length} Spiele</div>
+  ${liste.map(g => `<a class="karte" href="#/spiel/${g.id}"><h2>${esc(g.name)}${g.eigen ? '<span class="eigen-marke">Eigenes</span>' : ''}</h2>
+    <div class="meta">${spielerText(g)}${g.dauer ? ' · ' + esc(g.dauer) : ''} · ${esc(g.art)}</div>
+    ${g.schwierigkeit ? `<div class="meta">Schwierigkeit ${stufe(g)}</div>` : ''}${g.kurz ? `<p>${esc(g.kurz)}</p>` : ''}</a>`).join('')}
+  <a class="knopf leise" href="#/eigenes">+ Eigenes Spiel hinzufügen</a>
+  <div class="rauten"></div>
+  <a class="knopf" href="#/zaehler">Punktezähler</a>
+  <a class="knopf leise" href="#/bestenliste">Bestenliste</a>
+  ${istApp ? '' : `<p class="tipp">Tipp: Leg dir diese Seite auf den Startbildschirm. Auf dem iPhone über das Teilen-Symbol und „Zum Home-Bildschirm“, bei Android über das Menü ⋮ und „Zum Startbildschirm hinzufügen“. Dann funktioniert sie auch ohne Internet.</p>`}
+  <div class="fuss">♠ ♥ ♣ ♦</div>`;
+  const d = app.querySelector('details.anleitung');
+  if (d) d.ontoggle = () => { anleitungOffen = d.open; };
+  app.querySelectorAll('.chip').forEach(b => b.onclick = () => { anzahl = +b.dataset.n; LS.set('anzahl', anzahl); start(); });
+  const nabe = $('#nabe');
+  if (nabe) nabe.onclick = () => drehen(liste);
+  if (alter) konfetti();
+}
+
+// ---------- Spielseite ----------
+function formatRegeln(t) {
+  const out = []; let p = [], ul = [];
+  const absatz = () => { if (p.length) { out.push('<p>' + p.join('<br>') + '</p>'); p = []; } };
+  const liste = () => { if (ul.length) { out.push('<ul>' + ul.map(x => '<li>' + x + '</li>').join('') + '</ul>'); ul = []; } };
+  String(t || '').split(/\r?\n/).forEach(z => {
+    const l = z.trim();
+    if (!l) { absatz(); liste(); }
+    else if (/^#/.test(l)) { absatz(); liste(); out.push('<h3>' + esc(l.replace(/^#+\s*/, '')) + '</h3>'); }
+    else if (/^[-•*]\s+/.test(l)) { absatz(); ul.push(esc(l.replace(/^[-•*]\s+/, ''))); }
+    else { liste(); p.push(esc(l)); }
+  });
+  absatz(); liste();
+  return out.join('');
+}
+function spielSeite(id) {
+  const g = finde(id);
+  if (!g) return start();
+  const inhalt = g.eigen
+    ? (formatRegeln(g.regeln) || '<p class="meta">Noch keine Regeln eingetragen.</p>')
+    : g.abschnitte.map(([t, h]) => `<h3>${t}</h3>${h}`).join('');
+  app.innerHTML = `<a class="zurueck" href="#/">‹ Alle Spiele</a>
+  <article class="karte"><h2>${esc(g.name)}</h2>
+    <div class="tags"><span class="tag">${spielerText(g)}</span>${g.dauer ? `<span class="tag">${esc(g.dauer)}</span>` : ''}<span class="tag${g.eigen ? ' eigen' : ''}">${esc(g.art)}</span>${g.deck ? `<span class="tag">${esc(g.deck)}</span>` : ''}${g.schwierigkeit ? `<span class="tag">Schwierigkeit ${stufe(g)}</span>` : ''}</div>
+    ${g.kurz ? `<p>${esc(g.kurz)}</p>` : ''}
+    ${g.aussortieren ? `<div class="hinweis"><b>Karten:</b> ${esc(g.aussortieren)}</div>` : ''}
+    ${inhalt}
+    ${g.eigen ? `<a class="knopf klein leise" href="#/eigenes/${g.id}">Spiel bearbeiten</a>` : ''}
+  </article>
+  <section class="karte"><h2>Eure Hausregeln</h2>
+    <p class="meta">Was ihr anders spielt, hier notieren. Es wird automatisch auf diesem Handy gespeichert.</p>
+    <textarea id="hr" rows="4" placeholder="Zum Beispiel: Bei uns darf die letzte Karte auch ein Bube sein.">${esc(LS.get('hausregeln', {})[g.id] || '')}</textarea>
+    <div class="meta" id="hr-ok">&nbsp;</div></section>
+  <a class="knopf" href="#/zaehler/${g.id}">Punkte zählen</a>
+  <a class="knopf leise" href="#/">Zurück zur Übersicht</a>`;
+  $('#hr').oninput = e => {
+    const r = LS.get('hausregeln', {});
+    if (e.target.value.trim()) r[g.id] = e.target.value; else delete r[g.id];
+    LS.set('hausregeln', r);
+    $('#hr-ok').textContent = 'Gespeichert';
+  };
+}
+
+// ---------- Eigenes Spiel anlegen oder bearbeiten ----------
+function eigenesForm(id) {
+  const liste = LS.get('eigeneSpiele', []);
+  const e = liste.find(x => x.id === id) || { name: '', min: 2, max: 6, dauer: '', schwierigkeit: 0, karten: '', kurz: '', regeln: '', wenigerGewinnt: false, zaehlerHinweis: '' };
+  const neu = !liste.some(x => x.id === id);
+  app.innerHTML = `<a class="zurueck" href="${neu ? '#/' : '#/spiel/' + id}">‹ Zurück</a>
+  <section class="karte"><h2>${neu ? 'Eigenes Spiel' : 'Spiel bearbeiten'}</h2>
+    <p class="meta">Das Spiel erscheint danach in der Liste, im Glücksrad und im Punktezähler. Es wird auf diesem Handy gespeichert und ist in der Sicherung enthalten.</p>
+    <label>Name</label><input type="text" id="e-name" value="${esc(e.name)}" placeholder="Zum Beispiel: Wizard">
+    <div class="zwei"><div><label>Spieler ab</label><input type="number" id="e-min" min="1" max="20" value="${e.min}"></div>
+      <div><label>bis</label><input type="number" id="e-max" min="1" max="20" value="${e.max}"></div></div>
+    <div class="zwei"><div><label>Dauer</label><input type="text" id="e-dauer" value="${esc(e.dauer)}" placeholder="z. B. 20 Min."></div>
+      <div><label>Schwierigkeit</label><select id="e-stufe">${[0, 1, 2, 3, 4, 5].map(n => `<option value="${n}"${n === +e.schwierigkeit ? ' selected' : ''}>${n ? n + ' von 5' : 'keine Angabe'}</option>`).join('')}</select></div></div>
+    <label>In einem Satz</label><input type="text" id="e-kurz" value="${esc(e.kurz)}" placeholder="Worum geht es?">
+    <label>Welche Karten?</label><input type="text" id="e-karten" value="${esc(e.karten)}" placeholder="z. B. Ein ganzes Deck mit 52 Karten">
+    <label>Regeln</label>
+    <textarea id="e-regeln" rows="12" placeholder="# Ziel&#10;Als Erstes alle Karten loswerden.&#10;&#10;# Ablauf&#10;- Jeder bekommt 7 Karten.&#10;- Reihum wird abgelegt.">${esc(e.regeln)}</textarea>
+    <p class="meta">Leerzeile: neuer Absatz. Zeile mit # am Anfang: Zwischenüberschrift. Zeile mit - am Anfang: Aufzählungspunkt.</p>
+    <label>Hinweis für den Punktezähler (optional)</label><input type="text" id="e-zh" value="${esc(e.zaehlerHinweis)}" placeholder="Wie wird gezählt?">
+    <label class="haken"><input type="checkbox" id="e-weniger"${e.wenigerGewinnt ? ' checked' : ''}> Die niedrigste Punktzahl gewinnt</label>
+    <button class="knopf" id="e-ok">Speichern</button>
+    ${neu ? '' : '<button class="knopf leise" id="e-weg">Spiel löschen</button>'}
+  </section>`;
+  $('#e-ok').onclick = () => {
+    const name = $('#e-name').value.trim();
+    if (!name) { alert('Bitte einen Namen eintragen.'); return; }
+    let min = Math.max(1, +$('#e-min').value || 2), max = Math.max(1, +$('#e-max').value || min);
+    if (min > max) [min, max] = [max, min];
+    const daten = { id: neu ? 'eigen-' + Date.now().toString(36) : id, name, min, max,
+      dauer: $('#e-dauer').value.trim(), schwierigkeit: +$('#e-stufe').value, kurz: $('#e-kurz').value.trim(),
+      karten: $('#e-karten').value.trim(), regeln: $('#e-regeln').value, zaehlerHinweis: $('#e-zh').value.trim(),
+      wenigerGewinnt: $('#e-weniger').checked };
+    const l = LS.get('eigeneSpiele', []).filter(x => x.id !== daten.id);
+    l.push(daten);
+    LS.set('eigeneSpiele', l);
+    geh('#/spiel/' + daten.id);
+  };
+  const weg = $('#e-weg');
+  if (weg) weg.onclick = () => {
+    if (!confirm(`„${e.name}“ wirklich löschen? Einträge in der Bestenliste bleiben erhalten.`)) return;
+    LS.set('eigeneSpiele', LS.get('eigeneSpiele', []).filter(x => x.id !== id));
+    const r = LS.get('hausregeln', {}); delete r[id]; LS.set('hausregeln', r);
+    geh('#/');
+  };
+}
+
+// ---------- Punktezähler ----------
+const speicherHinweis = () => `<div class="hinweis"><b>Wo wird gespeichert?</b> Punktestand und Bestenliste liegen nur auf diesem Handy. Zählt deshalb am besten immer mit demselben Handy.
+  ${istApp ? ' Wer die App vom Startbildschirm entfernt, löscht damit auch den Stand.'
+    : `<br>Leg die Seite auf den Startbildschirm und öffne sie von dort. Im Browser kann der Stand verloren gehen, etwa wenn Browserdaten gelöscht werden oder Safari die Seite eine Woche nicht sieht. Auf dem iPhone sind Browser und Startbildschirm außerdem getrennt: Was im Browser gezählt wurde, taucht in der App nicht auf.`}</div>
+  <a class="knopf klein leise" href="#/sicherung">Sicherung erstellen oder einspielen</a>`;
+
+function setup(vorwahl) {
+  const z = LS.get('partie', null);
+  const gespeichert = LS.get('namen', [CONFIG.name]);
+  const namen = Array.from({ length: 8 }, (_, i) => gespeichert[i] || '');
+  app.innerHTML = `<a class="zurueck" href="#/">‹ Alle Spiele</a>
+  <section class="karte"><h2>Neue Partie</h2>
+    <label>Spiel</label><select id="sp"><option value="">Freie Partie</option>${sortiert().map(g =>
+      `<option value="${g.id}"${g.id === vorwahl ? ' selected' : ''}>${esc(g.name)}</option>`).join('')}</select>
+    <label>Spieler oder Teams</label>
+    <p class="meta">In Sitzreihenfolge im Uhrzeigersinn eintragen, wer zuerst gibt, steht oben. Dann zeigt der Zähler in jeder Runde, wer gibt. Leere Felder fallen weg.</p>
+    ${namen.map((n, i) => `<input type="text" class="nm" value="${esc(n)}" placeholder="Name ${i + 1}">`).join('')}
+    <button class="knopf" id="los">Partie starten</button>
+    ${z ? `<a class="knopf leise" href="#/zaehler">Laufende Partie fortsetzen</a>` : ''}
+    <a class="knopf leise" href="#/bestenliste">Zur Bestenliste</a>
+  </section>`;
+  $('#los').onclick = () => {
+    const roh = [...app.querySelectorAll('.nm')].map(i => i.value.trim());
+    const spieler = roh.filter(Boolean);
+    if (spieler.length < 2) { alert('Bitte mindestens zwei Namen eintragen.'); return; }
+    if (z && z.runden.length) {
+      const alt = finde(z.spiel);
+      if (!confirm(`Es läuft noch eine Partie (${alt ? alt.name : 'Freie Partie'}, ${z.runden.length} ${z.runden.length === 1 ? 'Runde' : 'Runden'}). Sie wird gelöscht, wenn du eine neue startest. Neue Partie starten?`)) return;
+    }
+    LS.set('namen', spieler);
+    LS.set('partie', { spiel: $('#sp').value, spieler, runden: [], geber: 0 });
+    geh('#/zaehler');
+  };
+}
+
+function partie(z) {
+  const g = finde(z.spiel);
+  const n = z.spieler.length;
+  const summe = z.spieler.map((_, i) => z.runden.reduce((s, r) => s + (Number(r[i]) || 0), 0));
+  const weniger = g && g.wenigerGewinnt;
+  const beste = z.runden.length ? (weniger ? Math.min(...summe) : Math.max(...summe)) : null;
+  const geber = ((z.geber || 0) + z.runden.length) % n;
+  app.innerHTML = `<a class="zurueck" href="${g ? '#/spiel/' + g.id : '#/'}">‹ ${g ? esc(g.name) : 'Alle Spiele'}</a>
+  <section class="karte"><h2>${g ? esc(g.name) : 'Freie Partie'}</h2>
+    ${g && g.zaehlerHinweis ? `<div class="hinweis">${g.eigen ? esc(g.zaehlerHinweis) : g.zaehlerHinweis}</div>` : ''}
+    <div class="geber">Runde ${z.runden.length + 1} · Es gibt: <b>${esc(z.spieler[geber])}</b>
+      <button class="knopf klein leise" id="gw">Anderer Geber</button></div>
+    <table class="zaehler${n > 5 ? ' eng' : ''}"><thead><tr><th></th>${z.spieler.map((s, i) => `<th${i === geber ? ' class="gibt"' : ''}>${esc(s)}</th>`).join('')}</tr></thead><tbody>
+    ${z.runden.map((r, k) => `<tr><td class="meta">${k + 1}</td>${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}
+    <tr class="summe"><td>Σ</td>${summe.map(s => `<td${s === beste ? ' class="vorn"' : ''}>${s === beste ? '★ ' : ''}${s}</td>`).join('')}</tr>
+    <tr><td></td>${z.spieler.map(() => `<td><input type="number" inputmode="numeric" class="ein" placeholder="0"></td>`).join('')}</tr>
+    </tbody></table>
+    ${z.runden.length ? `<p class="meta">★ führt. ${weniger ? 'Bei diesem Spiel gewinnt die niedrigste Summe.' : 'Gewertet wird die höchste Summe.'}</p>` : ''}
+    <button class="knopf" id="ein">Runde eintragen</button>
+    ${z.runden.length ? `<button class="knopf klein leise" id="undo">Letzte Runde löschen</button>` : ''}
+    <button class="knopf klein leise" id="fertig">Partie beenden</button>
+    <div class="ende" id="ende" hidden>
+      <h3>Wer hat gewonnen?</h3>
+      <p class="meta">Antippen, bei Gleichstand auch mehrere. Der Sieg kommt in die Bestenliste.</p>
+      <div class="chips">${z.spieler.map((s, i) => `<button class="chip${beste !== null && summe[i] === beste ? ' an' : ''}" data-s="${i}">${esc(s)}</button>`).join('')}</div>
+      <button class="knopf" id="sieg">Sieg eintragen und beenden</button>
+      <button class="knopf klein leise" id="ohne">Ohne Eintrag beenden</button>
+    </div>
+  </section>${speicherHinweis()}`;
+  $('#ein').onclick = () => {
+    const felder = [...app.querySelectorAll('.ein')];
+    if (felder.every(f => f.value === '')) return;
+    z.runden.push(felder.map(f => Number(f.value) || 0));
+    LS.set('partie', z); route();
+  };
+  const u = $('#undo');
+  if (u) u.onclick = () => { if (confirm('Letzte Runde löschen?')) { z.runden.pop(); LS.set('partie', z); route(); } };
+  $('#gw').onclick = () => { z.geber = ((z.geber || 0) + 1) % n; LS.set('partie', z); route(); };
+  $('#fertig').onclick = () => { $('#ende').hidden = false; $('#ende').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => b.classList.toggle('an'));
+  $('#sieg').onclick = () => {
+    const sieger = [...app.querySelectorAll('[data-s].an')].map(b => z.spieler[+b.dataset.s]);
+    if (!sieger.length) { alert('Bitte antippen, wer gewonnen hat.'); return; }
+    siegSpeichern({ d: heute(), s: z.spiel, sn: g ? g.name : 'Freie Partie', sieger, spieler: z.spieler });
+    LS.set('partie', null);
+    geh('#/bestenliste');
+  };
+  $('#ohne').onclick = () => { if (confirm('Partie ohne Eintrag in die Bestenliste beenden?')) { LS.set('partie', null); geh('#/neu'); } };
+}
+
+// ---------- Bestenliste ----------
+function siegSpeichern(eintrag) { const l = LS.get('siege', []); l.push(eintrag); LS.set('siege', l); jahr = eintrag.d.slice(0, 4); }
+let jahr = String(new Date().getFullYear());
+const spielName = r => { const g = finde(r.s); return g ? g.name : (r.sn || 'Freie Partie'); };
+
+function bestenliste() {
+  const siege = LS.get('siege', []);
+  const jahre = [...new Set([String(new Date().getFullYear()), ...siege.map(r => r.d.slice(0, 4))])].sort().reverse();
+  if (jahr !== 'alle' && !jahre.includes(jahr)) jahr = jahre[0];
+  const auswahl = siege.map((r, i) => ({ ...r, i })).filter(r => jahr === 'alle' || r.d.startsWith(jahr));
+  const zaehl = {};
+  auswahl.forEach(r => r.sieger.forEach(n => { zaehl[n] = (zaehl[n] || 0) + 1; }));
+  const rang = Object.entries(zaehl).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'de'));
+  let platz = 0, vorher = null;
+  const zeilen = rang.map(([n, k], i) => { if (k !== vorher) { platz = i + 1; vorher = k; }
+    return `<tr><td style="width:44px"><span class="platz${platz <= 3 ? ' p' + platz : ''}">${platz}</span></td><td>${esc(n)}</td><td class="siege">${k}</td></tr>`; }).join('');
+  const proSpiel = {};
+  auswahl.forEach(r => { const s = spielName(r); (proSpiel[s] = proSpiel[s] || { n: 0, w: {} }).n++; r.sieger.forEach(x => { proSpiel[s].w[x] = (proSpiel[s].w[x] || 0) + 1; }); });
+  const spiele = Object.entries(proSpiel).sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0], 'de'));
+  const bester = w => { const e = Object.entries(w).sort((a, b) => b[1] - a[1]); const top = e.filter(x => x[1] === e[0][1]).map(x => x[0]); return top.join(' und ') + ' (' + e[0][1] + ')'; };
+  const namen = [...new Set([...LS.get('namen', []), ...siege.flatMap(r => r.sieger)])].filter(Boolean);
+  const titel = jahr === 'alle' ? 'Alle Jahre' : 'Jahresbilanz ' + jahr;
+  app.innerHTML = `<a class="zurueck" href="#/">‹ Alle Spiele</a>
+  <section class="karte"><h2>Bestenliste</h2>
+    <div class="chips">${[...jahre, 'alle'].map(j => `<button class="chip${j === jahr ? ' an' : ''}" data-j="${j}">${j === 'alle' ? 'Alle' : j}</button>`).join('')}</div>
+    <h3>${titel}</h3>
+    ${auswahl.length ? `<div class="kacheln">
+        <div class="kachel"><div class="zahl">${auswahl.length}</div><div class="was">${auswahl.length === 1 ? 'Partie' : 'Partien'}</div></div>
+        <div class="kachel"><div class="zahl">${spiele.length}</div><div class="was">${spiele.length === 1 ? 'Spiel' : 'verschiedene Spiele'}</div></div></div>
+      <table class="rang">${zeilen}</table>
+      ${spiele.length ? `<p class="meta">Am häufigsten gespielt: ${esc(spiele[0][0])} (${spiele[0][1].n}×)</p>` : ''}
+      <h3>Wer gewinnt was?</h3>
+      <table>${spiele.map(([s, v]) => `<tr><td>${esc(s)}<div class="meta">${v.n} ${v.n === 1 ? 'Partie' : 'Partien'}</div></td><td>${esc(bester(v.w))}</td></tr>`).join('')}</table>`
+    : `<p>Noch keine Partie eingetragen. Am Ende einer Partie im Punktezähler auf „Partie beenden“ tippen oder unten einen Sieg direkt eintragen.</p>`}
+  </section>
+  <section class="karte"><h2>Sieg eintragen</h2>
+    <p class="meta">Für Partien, die ohne Punktezähler gespielt wurden.</p>
+    <label>Spiel</label><select id="b-spiel"><option value="">Anderes Spiel</option>${sortiert().map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select>
+    <label>Wer hat gewonnen?</label><input type="text" id="b-wer" list="b-namen" placeholder="Name">
+    <datalist id="b-namen">${namen.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+    <label>Datum</label><input type="date" id="b-datum" value="${heute()}">
+    <button class="knopf" id="b-ok">Eintragen</button>
+  </section>
+  ${auswahl.length ? `<section class="karte"><h2>Letzte Partien</h2><ul class="verlauf">
+    ${auswahl.slice(-12).reverse().map(r => `<li><span class="meta">${datumText(r.d)}</span><span class="wer">${esc(spielName(r))}: <b>${esc(r.sieger.join(', '))}</b></span><button class="weg" data-del="${r.i}" aria-label="Eintrag löschen">×</button></li>`).join('')}
+  </ul></section>` : ''}
+  ${speicherHinweis()}`;
+  app.querySelectorAll('[data-j]').forEach(b => b.onclick = () => { jahr = b.dataset.j; bestenliste(); });
+  app.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    const l = LS.get('siege', []), r = l[+b.dataset.del];
+    if (!r || !confirm(`Eintrag vom ${datumText(r.d)} (${spielName(r)}: ${r.sieger.join(', ')}) löschen?`)) return;
+    l.splice(+b.dataset.del, 1); LS.set('siege', l); bestenliste();
+  });
+  $('#b-ok').onclick = () => {
+    const wer = $('#b-wer').value.trim(), d = $('#b-datum').value || heute(), id = $('#b-spiel').value, g = finde(id);
+    if (!wer) { alert('Bitte eintragen, wer gewonnen hat.'); return; }
+    siegSpeichern({ d, s: id, sn: g ? g.name : 'Anderes Spiel', sieger: [wer], spieler: [] });
+    bestenliste();
+  };
+}
+
+// ---------- Sicherung ----------
+const SCHLUESSEL = ['partie', 'siege', 'namen', 'hausregeln', 'eigeneSpiele'];
+const PRAEFIX = 'LILLI1:';
+function sicherung() {
+  const daten = {};
+  SCHLUESSEL.forEach(k => { const v = LS.get(k, null); if (v !== null) daten[k] = v; });
+  const code = PRAEFIX + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(daten))));
+  app.innerHTML = `<a class="zurueck" href="#/bestenliste">‹ Bestenliste</a>
+  <section class="karte"><h2>Sicherung</h2>
+    <p>Die Sicherung enthält Bestenliste, laufende Partie, Namen, Hausregeln und eigene Spiele. Schick sie dir zum Beispiel per Mail oder Messenger. Auf einem neuen Handy fügst du sie unten wieder ein.</p>
+    <h3>Sicherung erstellen</h3>
+    <textarea id="code" rows="4" readonly>${code}</textarea>
+    <button class="knopf" id="raus">${navigator.share ? 'Sicherung teilen' : 'Sicherung kopieren'}</button>
+    <div class="meta" id="ok">&nbsp;</div>
+    <h3>Sicherung einspielen</h3>
+    <p class="meta">Achtung: Der aktuelle Stand auf diesem Handy wird dabei ersetzt.</p>
+    <textarea id="rein" rows="4" placeholder="Sicherung hier einfügen"></textarea>
+    <button class="knopf leise" id="laden">Sicherung einspielen</button>
+  </section>`;
+  $('#raus').onclick = async () => {
+    try {
+      if (navigator.share) await navigator.share({ title: 'Sicherung Spieleabend', text: code });
+      else { await navigator.clipboard.writeText(code); $('#ok').textContent = 'Kopiert.'; }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+      $('#code').select(); $('#ok').textContent = 'Bitte den markierten Text kopieren.';
+    }
+  };
+  $('#laden').onclick = () => {
+    const t = $('#rein').value.replace(/\s+/g, '');
+    let daten;
+    try {
+      if (!t.startsWith(PRAEFIX)) throw new Error();
+      daten = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(PRAEFIX.length)), c => c.charCodeAt(0))));
+    } catch (e) { alert('Das sieht nicht nach einer gültigen Sicherung aus.'); return; }
+    if (!confirm('Aktuellen Stand auf diesem Handy durch die Sicherung ersetzen?')) return;
+    SCHLUESSEL.forEach(k => { if (k in daten) LS.set(k, daten[k]); else localStorage.removeItem(k); });
+    alert('Sicherung eingespielt.');
+    geh('#/bestenliste');
+  };
+}
+
+// Bildschirm anlassen, solange eine Anleitung oder der Zähler offen ist
+let sperre = null, wachBleiben = false;
+async function wach(an) {
+  wachBleiben = an;
+  if (!('wakeLock' in navigator)) return;
+  try {
+    if (an && !sperre && document.visibilityState === 'visible') {
+      sperre = await navigator.wakeLock.request('screen');
+      sperre.addEventListener('release', () => { sperre = null; });
+      if (!wachBleiben) { sperre.release(); }
+    } else if (!an && sperre) { await sperre.release(); }
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wach(wachBleiben); });
+
+function route() {
+  const h = location.hash.replace(/^#\/?/, '').split('/');
+  const z = LS.get('partie', null);
+  wach(['spiel', 'zaehler', 'neu'].includes(h[0]));
+  if (h[0] !== '' ) clearTimeout(radTimer);
+  if (h[0] === 'spiel') spielSeite(h[1]);
+  else if (h[0] === 'eigenes') eigenesForm(h[1] || null);
+  else if (h[0] === 'bestenliste') bestenliste();
+  else if (h[0] === 'sicherung') sicherung();
+  else if (h[0] === 'neu') setup(null);
+  else if (h[0] === 'zaehler') {
+    if (h[1]) { if (z && z.spiel === h[1]) partie(z); else setup(h[1]); }
+    else if (z) partie(z); else setup(null);
+  }
+  else start();
+}
+
+window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
+route();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
