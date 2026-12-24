@@ -118,6 +118,7 @@ textarea{width:100%;padding:10px;font:16px/1.45 var(--sans);border:1px solid #cd
 .ansage-ein input,.ansage-ein select{width:100%;min-width:0;padding:7px 2px;font:15px var(--sans);text-align:center;border:1px solid #cdc2b0;border-radius:8px;background:#fff;color:var(--t);margin:0 0 4px}
 .ansage-ein select{font-size:12px;padding:6px 0}
 .zaehler tr.zwischen td{background:#fbf6ee}
+.verbot{font-size:12px;line-height:1.25;color:var(--bdx);font-weight:700;margin:-1px 0 5px}
 .vz{display:block;width:100%;margin-top:4px;padding:3px 0;border:1px solid #cdc2b0;border-radius:6px;background:#fbf6ee;color:var(--bdx);font:700 15px var(--sans);cursor:pointer}
 .zaehler td.vorn{background:var(--hblau);color:var(--navy);border-radius:6px}
 .geber{margin:10px 0 0;font-size:16px}
@@ -506,10 +507,26 @@ function setup(vorwahl) {
     <p class="meta">In Sitzreihenfolge im Uhrzeigersinn eintragen. Beim Tippen schlägt die Seite bekannte Namen vor, so zählt die Bestenliste alle richtig zusammen. Danach entscheidet das Glücksrad, wer anfängt. Leere Felder fallen weg.</p>
     ${namen.map((n, i) => `<input type="text" class="nm" list="namen-vorschlag" autocomplete="off" value="${esc(n)}" placeholder="Name ${i + 1}">`).join('')}
     ${namenListe('namen-vorschlag')}
+    <div id="pik-opt" hidden>
+      <label>Karten pro Person in der ersten Runde</label>
+      <input type="number" inputmode="numeric" id="pik-start" min="1" value="1">
+      <label>Danach</label>
+      <select id="pik-richtung"><option value="1">jede Runde eine Karte mehr</option><option value="-1">jede Runde eine Karte weniger</option></select>
+      <p class="meta" id="pik-max"></p>
+    </div>
     <button class="knopf" id="los">Partie starten</button>
     ${z ? `<a class="knopf leise" href="#/zaehler">Laufende Partie fortsetzen</a>` : ''}
     <a class="knopf leise" href="#/bestenliste">Zur Bestenliste</a>
   </section>`;
+  // Pik ist Trumpf: Startzahl und Richtung festlegen, Höchstzahl hängt von der Spielerzahl ab
+  const pikOpt = () => {
+    const gw = finde($('#sp').value), n = [...app.querySelectorAll('.nm')].filter(i => i.value.trim()).length;
+    $('#pik-opt').hidden = !(gw && gw.ansage === 'pik');
+    if (n >= 2) $('#pik-max').textContent = `Mit ${n} Personen höchstens ${pikMax(n)} Karten pro Person (${n <= 4 ? 32 : 52} Karten). Oben angekommen geht es wieder abwärts, bei einer Karte wieder aufwärts. Ihr könnt spielen, so lange ihr wollt.`;
+  };
+  $('#sp').onchange = pikOpt;
+  app.querySelectorAll('.nm').forEach(i => i.oninput = pikOpt);
+  pikOpt();
   $('#los').onclick = () => {
     const spieler = [...app.querySelectorAll('.nm')].map(i => i.value.trim()).filter(Boolean).map(normName);
     const gw = finde($('#sp').value);
@@ -520,8 +537,14 @@ function setup(vorwahl) {
       const alt = finde(z.spiel);
       if (!confirm(`Es läuft noch eine Partie (${alt ? alt.name : 'Freie Partie'}). Sie wird gelöscht, wenn du eine neue startest. Neue Partie starten?`)) return;
     }
+    let pik = null;
+    if (gw && gw.ansage === 'pik') {
+      const max = pikMax(spieler.length), start = Number($('#pik-start').value);
+      if (!Number.isInteger(start) || start < 1 || start > max) { alert(`Bitte eine Startzahl von 1 bis ${max} Karten wählen. Mehr reicht bei ${spieler.length} Personen nicht.`); return; }
+      pik = { start, richtung: Number($('#pik-richtung').value), max };
+    }
     LS.set('namen', spieler);
-    LS.set('partie', { spiel: $('#sp').value, spieler, runden: [], geber: 0, auslosen: spieler.length > 1 });
+    LS.set('partie', { spiel: $('#sp').value, spieler, runden: [], geber: 0, auslosen: spieler.length > 1, pik });
     geh('#/zaehler');
   };
 }
@@ -546,11 +569,17 @@ function kniffelZelle(v, k, p) {
 const fortschritt = z => z.block ? z.block.reduce((s, b) => s + b.filter(v => v !== null).length, 0) : z.runden.length;
 
 // Ansage-Zähler: Pik ist Trumpf (pro Person) und Spades (pro Team)
-function pikKarten(runde, n) {
-  const max = Math.floor((n <= 4 ? 32 : 52) / n);
-  if (runde <= max) return { k: runde, runter: false };
-  if (runde < 2 * max) return { k: 2 * max - runde, runter: true };
-  return null;
+const pikMax = n => Math.floor((n <= 4 ? 32 : 52) / n);
+// Karten pro Person in Runde r (ab 0): ab der Startzahl jede Runde eine mehr oder weniger,
+// an der Höchstzahl und bei einer Karte dreht die Richtung. Liefert auch die Zahl der nächsten Runde.
+function pikKarten(z, r) {
+  const p = z.pik || { start: 1, richtung: 1, max: pikMax(z.spieler.length) };
+  const dreht = (k, d) => k + d > p.max || k + d < 1;
+  let k = Math.min(Math.max(p.start, 1), p.max), d = p.richtung;
+  if (p.max <= 1) return { k: 1, naechste: 1 };
+  for (let i = 0; i < r; i++) { if (dreht(k, d)) d = -d; k += d; }
+  if (dreht(k, d)) d = -d;
+  return { k, naechste: k + d };
 }
 function ansagePunkte(art, a, s, nl, ueVorher) {
   if (art === 'pik') return { p: a === s ? 10 + s : -Math.abs(a - s), ue: 0 };
@@ -583,7 +612,7 @@ function partie(z) {
   let amZug = -1;
   if (kn) { const m = Math.min(...gefuellt); for (let j = 0; j < n; j++) { const i = ((z.geber || 0) + j) % n; if (gefuellt[i] === m) { amZug = i; break; } } }
   const fertig = kn && Math.min(...gefuellt) === 13;
-  const karten = ansage === 'pik' ? pikKarten(z.runden.length + 1, n) : null;
+  const karten = ansage === 'pik' ? pikKarten(z, z.runden.length) : null;
   const kopfzeile = z.spieler.map((s, i) => `<th${i === (kn ? amZug : geber) && !fertig ? ' class="gibt"' : ''}>${esc(s)}</th>`).join('');
   const vorn = (s, inhalt) => `<td${begonnen && s === beste ? ' class="vorn"' : ''}>${begonnen && s === beste ? '★ ' : ''}${inhalt}</td>`;
   const zeile = k => `<tr><td class="kat">${KNIFFEL[k][0]}</td>${z.block.map((b, p) => `<td>${kniffelZelle(b[k], k, p)}</td>`).join('')}</tr>`;
@@ -595,7 +624,7 @@ function partie(z) {
   };
   const eingabe = ansage
     ? `<tr class="ansage-ein"><td class="meta">Ansage<br>Stiche</td>${z.spieler.map((_, i) => `<td>
-        <input type="text" inputmode="numeric" autocomplete="off" class="f-ans" data-i="${i}" placeholder="Ansage">
+        <input type="text" inputmode="numeric" autocomplete="off" class="f-ans" data-i="${i}" placeholder="Ansage">${ansage === 'pik' && i === geber ? '<div class="verbot" id="verbot">sagt zuletzt an</div>' : ''}
         <input type="text" inputmode="numeric" autocomplete="off" class="f-st" data-i="${i}" placeholder="Stiche">
         ${ansage === 'spades' ? `<select class="f-nl" data-i="${i}"><option value="">kein Null</option><option value="ja">Null geschafft</option><option value="nein">Null verfehlt</option></select>` : ''}</td>`).join('')}</tr>`
     : `<tr><td></td>${z.spieler.map(() => `<td><input type="text" inputmode="numeric" autocomplete="off" class="ein" placeholder="0"><button type="button" class="vz" aria-label="Plus oder Minus">±</button></td>`).join('')}</tr>`;
@@ -616,7 +645,7 @@ function partie(z) {
       ${eingabe}
       </tbody></table>`;
   const rundeText = kn ? (fertig ? 'Alle Felder sind gefüllt.' : `Runde ${Math.min(...gefuellt) + 1} von 13 · Am Zug: <b>${esc(z.spieler[amZug])}</b>`)
-    : `Runde ${z.runden.length + 1}${karten ? ` · ${karten.k} ${karten.k === 1 ? 'Karte' : 'Karten'} pro Person${karten.runter ? ' (wieder herunter)' : ''}` : ''} · ${g && g.wuerfel ? 'Es beginnt' : 'Es gibt'}: <b>${esc(z.spieler[geber])}</b>`;
+    : `Runde ${z.runden.length + 1}${karten ? ` · <b>${karten.k} ${karten.k === 1 ? 'Karte' : 'Karten'}</b> pro Person (nächste Runde ${karten.naechste})` : ''} · ${g && g.wuerfel ? 'Es beginnt' : 'Es gibt'}: <b>${esc(z.spieler[geber])}</b>`;
   app.innerHTML = `<a class="zurueck" href="${g ? '#/spiel/' + g.id : '#/'}">‹ ${g ? esc(g.name) : 'Alle Spiele'}</a>
   <section class="karte"><h2>${g ? esc(g.name) : 'Freie Partie'}</h2>
     ${ansage ? `<div class="hinweis">${g.ansageHinweis}</div>` : g && g.zaehlerHinweis ? `<div class="hinweis">${g.eigen ? esc(g.zaehlerHinweis) : g.zaehlerHinweis}</div>` : ''}
@@ -658,11 +687,22 @@ function partie(z) {
   } else {
     const ganz = f => { const v = f.value.trim(); return /^\d+$/.test(v) ? +v : null; };
     if (ansage === 'pik' && karten) {
+      // Wer gibt, sagt zuletzt an und darf die Summe der Ansagen nicht genau auf die Kartenzahl bringen
       const neuSumme = () => {
-        const s = [...app.querySelectorAll('.f-ans')].reduce((x, f) => x + (ganz(f) || 0), 0);
-        $('#ansage-summe').textContent = `Angesagt: ${s} von ${karten.k} Stichen.${s === karten.k ? ' Das darf der Geber mit seiner Ansage nicht herbeiführen.' : ''}`;
+        const werte = [...app.querySelectorAll('.f-ans')].map(ganz);
+        const s = werte.reduce((x, v) => x + (v || 0), 0);
+        const andere = werte.filter((_, i) => i !== geber);
+        const name = esc(z.spieler[geber]);
+        let text = `Angesagt: ${s} von ${karten.k} Stichen. ${name} gibt und sagt zuletzt an.`;
+        if (andere.every(v => v !== null)) {
+          const verboten = karten.k - andere.reduce((x, v) => x + v, 0);
+          $('#verbot').textContent = verboten >= 0 ? `darf nicht ${verboten} sagen` : 'darf alles sagen';
+          if (verboten >= 0) text = `Angesagt: ${s} von ${karten.k} Stichen. ${name} darf nicht ${verboten} sagen, sonst gehen die Stiche genau auf.`;
+        } else $('#verbot').textContent = 'sagt zuletzt an';
+        $('#ansage-summe').innerHTML = text;
       };
       app.querySelectorAll('.f-ans').forEach(f => f.oninput = neuSumme);
+      neuSumme();
     }
     $('#ein').onclick = () => {
       if (ansage) {
@@ -670,6 +710,7 @@ function partie(z) {
         const nl = ansage === 'spades' ? [...app.querySelectorAll('.f-nl')].map(f => f.value) : null;
         if (a.includes(null) || s.includes(null)) { alert('Bitte für alle Ansage und Stiche eintragen, als ganze Zahlen ab 0.'); return; }
         if (karten) {
+          if (a.reduce((x, y) => x + y, 0) === karten.k) { alert(`Die Ansagen ergeben zusammen genau ${karten.k} und gehen damit auf. Das ist nicht erlaubt: ${z.spieler[geber]} muss anders ansagen.`); return; }
           const st = s.reduce((x, y) => x + y, 0);
           if (st !== karten.k && !confirm(`Zusammen sind es ${st} Stiche, in dieser Runde gibt es aber ${karten.k}. Trotzdem eintragen?`)) return;
         }

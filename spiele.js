@@ -16,7 +16,7 @@ const CONFIG = {
       <li><b>Filter:</b> Tippt Spielerzahl, Karten oder Würfel, Schwierigkeit und Länge an, dann zeigen Glücksrad und Liste nur die Spiele, die dazu passen.</li>
       <li><b>Glücksrad:</b> Wenn ihr euch nicht einigen könnt, antippen und drehen lassen. Wo es stehen bleibt, wird gespielt.</li>
       <li><b>Eure Hausregeln:</b> Unter jeder Anleitung ist Platz für eigene Regeln. Jede Runde spielt Mau Mau ein bisschen anders, also schreibt auf, wie ihr es macht.</li>
-      <li><b>Punktezähler:</b> Namen in Sitzreihenfolge eintragen, dann entscheidet ein Glücksrad, wer anfängt. Nach jeder Runde tragt ihr die Punkte ein. Der Zähler rechnet mit und zeigt, wer führt und wer als Nächstes dran ist. Für Kniffel gibt es einen eigenen Block, der Summen und Bonus selbst ausrechnet. Bei Pik ist Trumpf und Spades tragt ihr nur Ansage und Stiche ein, die Punkte rechnet der Zähler.</li>
+      <li><b>Punktezähler:</b> Namen in Sitzreihenfolge eintragen, dann entscheidet ein Glücksrad, wer anfängt. Nach jeder Runde tragt ihr die Punkte ein. Der Zähler rechnet mit und zeigt, wer führt und wer als Nächstes dran ist. Für Kniffel gibt es einen eigenen Block, der Summen und Bonus selbst ausrechnet. Bei Pik ist Trumpf und Spades tragt ihr nur Ansage und Stiche ein, die Punkte rechnet der Zähler. Bei Pik ist Trumpf wählt ihr vorher, mit wie vielen Karten ihr anfangt und ob es auf- oder abwärts geht. Der Zähler zeigt dann jede Runde die Kartenzahl und, welche Ansage der Geber nicht machen darf.</li>
       <li><b>Würfel:</b> Im Punktezähler klappt der Knopf „Würfel“ bis zu fünf Würfel auf dem Handy auf. Antippen hält einen Würfel fest, wie bei Kniffel.</li>
       <li><b>Bestenliste:</b> Am Ende einer Partie tippt ihr im Zähler auf „Partie beenden“ und wählt, wer gewonnen hat. Partien ohne Zähler tragt ihr direkt in der Bestenliste ein. Die Bestenliste zeigt, wer im Jahr die meisten Siege hat und was ihr am häufigsten spielt. Dazu gibt es einen Jahresrückblick, der sich am Geburtstag und zu Silvester von selbst meldet.</li>
       <li><b>Eigene Spiele:</b> Ganz unten in der Liste könnt ihr Spiele ergänzen, die hier noch fehlen.</li>
@@ -380,14 +380,14 @@ const SPIELE = [
 
 {
   id: 'pik-ist-trumpf', name: 'Pik ist Trumpf', min: 3, max: 6, dauer: '45 bis 60 Min.', art: 'Stichspiel', deck: '32 oder 52 Karten', schwierigkeit: 2,
-  ansage: 'pik', ansageHinweis: 'Nach jeder Runde für alle Ansage und gemachte Stiche eintragen. Der Zähler rechnet: genau getroffen 10 Punkte plus 1 je Stich, daneben 1 Minuspunkt je Stich Abweichung.',
+  ansage: 'pik', ansageHinweis: 'Nach jeder Runde für alle Ansage und gemachte Stiche eintragen. Der Zähler rechnet: genau getroffen 10 Punkte plus 1 je Stich, daneben 1 Minuspunkt je Stich Abweichung. Wer gibt, sagt zuletzt an. Unter seinem Feld steht, welche Zahl er nicht sagen darf.',
   kurz: 'Jede Runde vorhersagen, wie viele Stiche man genau macht. Pik ist immer Trumpf.',
   aussortieren: 'Die Zahl der Karten richtet sich nach der Spielerzahl: Bei 3 oder 4 Spielern reichen 32 Karten (7 bis Ass), ab 5 Spielern alle 52. Ohne Joker.',
   zaehlerHinweis: 'Genau getroffen: 10 plus die Zahl der Stiche. Daneben: so viele Minuspunkte, wie man danebenliegt.',
   abschnitte: [
     ['Ziel', '<p>In jeder Runde genau so viele Stiche machen, wie man angesagt hat. Nicht mehr und nicht weniger.</p>'],
     ['Kartenreihenfolge', '<p>Pik ist immer Trumpf und schlägt jede andere Farbe. In jeder Farbe gilt von hoch nach niedrig: Ass, 10, König, Dame, Bube, 9, 8 und so weiter bis zur kleinsten Karte im Spiel.</p>'],
-    ['Runden', '<p>In der ersten Runde bekommt jeder 1 Karte, in der zweiten 2, und so weiter, bis die Karten für eine weitere Runde nicht mehr reichen. Wer möchte, zählt danach wieder herunter bis 1.</p>'],
+    ['Runden', '<p>Vor dem Spiel legt ihr fest, mit wie vielen Karten pro Person ihr beginnt und ob es danach jede Runde eine Karte mehr oder eine weniger wird. Sind alle Karten verteilt, geht es wieder abwärts, bei einer Karte wieder aufwärts. Ihr spielt, so lange ihr wollt. Der Punktezähler zeigt in jeder Runde, wie viele Karten es gibt.</p>'],
     ['Ansagen', '<p>Links vom Geber beginnend sagt jeder, wie viele Stiche er machen wird. Der Geber sagt zuletzt an. Er darf keine Zahl nennen, bei der die Summe aller Ansagen genau die Zahl der Stiche ergibt. So geht nie für alle die Rechnung auf.</p>'],
     ['Ablauf', `<ul>
       <li>Links vom Geber spielt aus. Wer ausspielt, darf jede Karte wählen, auch Pik.</li>
