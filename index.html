@@ -114,6 +114,10 @@ textarea{width:100%;padding:10px;font:16px/1.45 var(--sans);border:1px solid #cd
 .zaehler .summe td{font-weight:700;border-top:2px solid var(--bdx);font-size:18px}
 .zaehler th.gibt{color:var(--bdx)}
 .zaehler th.gibt::after{content:" \2666\FE0E";font-size:13px}
+.as{font-size:11px;color:var(--m);font-weight:400;line-height:1.2;margin-top:1px}
+.ansage-ein input,.ansage-ein select{width:100%;min-width:0;padding:7px 2px;font:15px var(--sans);text-align:center;border:1px solid #cdc2b0;border-radius:8px;background:#fff;color:var(--t);margin:0 0 4px}
+.ansage-ein select{font-size:12px;padding:6px 0}
+.zaehler tr.zwischen td{background:#fbf6ee}
 .vz{display:block;width:100%;margin-top:4px;padding:3px 0;border:1px solid #cdc2b0;border-radius:6px;background:#fbf6ee;color:var(--bdx);font:700 15px var(--sans);cursor:pointer}
 .zaehler td.vorn{background:var(--hblau);color:var(--navy);border-radius:6px}
 .geber{margin:10px 0 0;font-size:16px}
@@ -479,6 +483,17 @@ const speicherHinweis = () => `<div class="hinweis"><b>Wo wird gespeichert?</b> 
     : `<br>Leg die Seite auf den Startbildschirm und öffne sie von dort. Im Browser kann der Stand verloren gehen, etwa wenn Browserdaten gelöscht werden oder Safari die Seite eine Woche nicht sieht. Auf dem iPhone sind Browser und Startbildschirm außerdem getrennt: Was im Browser gezählt wurde, taucht in der App nicht auf.`}</div>
   <a class="knopf klein leise" href="#/sicherung">Sicherung erstellen oder einspielen</a>`;
 
+// Bekannte Namen: Lillis Name, dann Namen aus der Bestenliste, dann die zuletzt eingetragenen.
+// Gleiche Namen in anderer Schreibweise (lilli, Lilli ) werden auf die erste bekannte Schreibweise vereinheitlicht.
+function bekannteNamen() {
+  const m = new Map();
+  [CONFIG.name, ...LS.get('siege', []).flatMap(r => [...r.sieger, ...(r.spieler || [])]), ...LS.get('namen', [])]
+    .filter(Boolean).forEach(n => { const k = n.trim().toLowerCase(); if (k && !m.has(k)) m.set(k, n.trim()); });
+  return [...m.values()];
+}
+const normName = n => { const k = n.trim().toLowerCase(); return bekannteNamen().find(x => x.toLowerCase() === k) || n.trim(); };
+const namenListe = id => `<datalist id="${id}">${bekannteNamen().map(n => `<option value="${esc(n)}">`).join('')}</datalist>`;
+
 function setup(vorwahl) {
   const z = LS.get('partie', null);
   const gespeichert = LS.get('namen', [CONFIG.name]);
@@ -488,17 +503,18 @@ function setup(vorwahl) {
     <label>Spiel</label><select id="sp"><option value="">Freie Partie</option>${sortiert().map(g =>
       `<option value="${g.id}"${g.id === vorwahl ? ' selected' : ''}>${esc(g.name)}</option>`).join('')}</select>
     <label>Spieler oder Teams</label>
-    <p class="meta">In Sitzreihenfolge im Uhrzeigersinn eintragen. Danach entscheidet das Glücksrad, wer anfängt, und der Zähler zeigt in jeder Runde, wer dran ist. Leere Felder fallen weg.</p>
-    ${namen.map((n, i) => `<input type="text" class="nm" value="${esc(n)}" placeholder="Name ${i + 1}">`).join('')}
+    <p class="meta">In Sitzreihenfolge im Uhrzeigersinn eintragen. Beim Tippen schlägt die Seite bekannte Namen vor, so zählt die Bestenliste alle richtig zusammen. Danach entscheidet das Glücksrad, wer anfängt. Leere Felder fallen weg.</p>
+    ${namen.map((n, i) => `<input type="text" class="nm" list="namen-vorschlag" autocomplete="off" value="${esc(n)}" placeholder="Name ${i + 1}">`).join('')}
+    ${namenListe('namen-vorschlag')}
     <button class="knopf" id="los">Partie starten</button>
     ${z ? `<a class="knopf leise" href="#/zaehler">Laufende Partie fortsetzen</a>` : ''}
     <a class="knopf leise" href="#/bestenliste">Zur Bestenliste</a>
   </section>`;
   $('#los').onclick = () => {
-    const roh = [...app.querySelectorAll('.nm')].map(i => i.value.trim());
-    const spieler = roh.filter(Boolean);
+    const spieler = [...app.querySelectorAll('.nm')].map(i => i.value.trim()).filter(Boolean).map(normName);
     const gw = finde($('#sp').value);
     if (spieler.length < (gw && gw.min === 1 ? 1 : 2)) { alert(gw && gw.min === 1 ? 'Bitte mindestens einen Namen eintragen.' : 'Bitte mindestens zwei Namen eintragen.'); return; }
+    if (new Set(spieler.map(s => s.toLowerCase())).size < spieler.length) { alert('Ein Name steht doppelt in der Liste. Bitte jeden Namen nur einmal eintragen.'); return; }
     if (gw && spieler.length > gw.max && !confirm(`${gw.name} ist für höchstens ${gw.max} Spieler gedacht. Trotzdem starten?`)) return;
     if (z && fortschritt(z)) {
       const alt = finde(z.spiel);
@@ -515,9 +531,10 @@ const KNIFFEL = [
   ['Einser', 1], ['Zweier', 2], ['Dreier', 3], ['Vierer', 4], ['Fünfer', 5], ['Sechser', 6],
   ['Dreierpasch', 'frei'], ['Viererpasch', 'frei'], ['Full House', 25], ['Kleine Straße', 30], ['Große Straße', 40], ['Kniffel', 50], ['Chance', 'frei']
 ];
-function kniffelWerte(b) {
+// extra: Zahl weiterer Kniffel (Hausregel, je 50 Punkte), nur wenn der Bonus eingeschaltet ist
+function kniffelWerte(b, extra) {
   const s = (a, e) => b.slice(a, e).reduce((x, v) => x + (v || 0), 0);
-  const oben = s(0, 6), bonus = oben >= 63 ? 35 : 0, unten = s(6, 13);
+  const oben = s(0, 6), bonus = oben >= 63 ? 35 : 0, unten = s(6, 13) + 50 * (extra || 0);
   return { oben, bonus, unten, gesamt: oben + bonus + unten };
 }
 function kniffelZelle(v, k, p) {
@@ -528,14 +545,35 @@ function kniffelZelle(v, k, p) {
 }
 const fortschritt = z => z.block ? z.block.reduce((s, b) => s + b.filter(v => v !== null).length, 0) : z.runden.length;
 
+// Ansage-Zähler: Pik ist Trumpf (pro Person) und Spades (pro Team)
+function pikKarten(runde, n) {
+  const max = Math.floor((n <= 4 ? 32 : 52) / n);
+  if (runde <= max) return { k: runde, runter: false };
+  if (runde < 2 * max) return { k: 2 * max - runde, runter: true };
+  return null;
+}
+function ansagePunkte(art, a, s, nl, ueVorher) {
+  if (art === 'pik') return { p: a === s ? 10 + s : -Math.abs(a - s), ue: 0 };
+  const ue = s >= a ? s - a : 0;
+  let p = s >= a ? 10 * a + ue : -10 * a;
+  p -= 100 * (Math.floor((ueVorher + ue) / 10) - Math.floor(ueVorher / 10));
+  if (nl === 'ja') p += 100;
+  if (nl === 'nein') p -= 100;
+  return { p, ue };
+}
+
 function partie(z) {
   if (z.auslosen) return auslosen(z);
   const g = finde(z.spiel);
   const n = z.spieler.length;
   const kn = !!(g && g.block === 'kniffel');
+  const ansage = g && g.ansage && !z.direkt ? g.ansage : null;
   if (kn && !z.block) z.block = z.spieler.map(() => Array(13).fill(null));
-  const werte = kn ? z.block.map(kniffelWerte) : null;
+  if (kn && !z.extra) z.extra = z.spieler.map(() => 0);
+  if (!z.details) z.details = [];
+  const werte = kn ? z.block.map((b, p) => kniffelWerte(b, z.kBonus ? z.extra[p] : 0)) : null;
   const summe = kn ? werte.map(w => w.gesamt) : z.spieler.map((_, i) => z.runden.reduce((s, r) => s + (Number(r[i]) || 0), 0));
+  const ueberstiche = z.spieler.map((_, i) => z.details.reduce((s, d) => s + (d && d.ue ? d.ue[i] : 0), 0));
   const weniger = g && g.wenigerGewinnt;
   const begonnen = fortschritt(z) > 0;
   const beste = begonnen ? (weniger ? Math.min(...summe) : Math.max(...summe)) : null;
@@ -545,35 +583,53 @@ function partie(z) {
   let amZug = -1;
   if (kn) { const m = Math.min(...gefuellt); for (let j = 0; j < n; j++) { const i = ((z.geber || 0) + j) % n; if (gefuellt[i] === m) { amZug = i; break; } } }
   const fertig = kn && Math.min(...gefuellt) === 13;
+  const karten = ansage === 'pik' ? pikKarten(z.runden.length + 1, n) : null;
   const kopfzeile = z.spieler.map((s, i) => `<th${i === (kn ? amZug : geber) && !fertig ? ' class="gibt"' : ''}>${esc(s)}</th>`).join('');
   const vorn = (s, inhalt) => `<td${begonnen && s === beste ? ' class="vorn"' : ''}>${begonnen && s === beste ? '★ ' : ''}${inhalt}</td>`;
   const zeile = k => `<tr><td class="kat">${KNIFFEL[k][0]}</td>${z.block.map((b, p) => `<td>${kniffelZelle(b[k], k, p)}</td>`).join('')}</tr>`;
+  const bonusZeile = () => z.kBonus ? `<tr><td class="kat">Kniffel-Bonus</td>${z.extra.map((x, p) => `<td><select data-kb="${p}">${[0, 1, 2, 3, 4, 5, 6].map(m => `<option value="${m}"${m === x ? ' selected' : ''}>${m ? '+' + 50 * m : '–'}</option>`).join('')}</select></td>`).join('')}</tr>` : '';
+  const zelle = (v, d, i) => {
+    if (!d) return `<td>${v}</td>`;
+    const nl = d.nl && d.nl[i] === 'ja' ? ' · Null ✓' : d.nl && d.nl[i] === 'nein' ? ' · Null ✗' : '';
+    return `<td>${v}<div class="as">${d.a[i]} / ${d.s[i]}${nl}</div></td>`;
+  };
+  const eingabe = ansage
+    ? `<tr class="ansage-ein"><td class="meta">Ansage<br>Stiche</td>${z.spieler.map((_, i) => `<td>
+        <input type="text" inputmode="numeric" autocomplete="off" class="f-ans" data-i="${i}" placeholder="Ansage">
+        <input type="text" inputmode="numeric" autocomplete="off" class="f-st" data-i="${i}" placeholder="Stiche">
+        ${ansage === 'spades' ? `<select class="f-nl" data-i="${i}"><option value="">kein Null</option><option value="ja">Null geschafft</option><option value="nein">Null verfehlt</option></select>` : ''}</td>`).join('')}</tr>`
+    : `<tr><td></td>${z.spieler.map(() => `<td><input type="text" inputmode="numeric" autocomplete="off" class="ein" placeholder="0"><button type="button" class="vz" aria-label="Plus oder Minus">±</button></td>`).join('')}</tr>`;
   const tabelle = kn
     ? `<div class="block-rahmen"><table class="zaehler block${n > 4 ? ' eng' : ''}"><thead><tr><th></th>${kopfzeile}</tr></thead><tbody>
       ${[0, 1, 2, 3, 4, 5].map(zeile).join('')}
       <tr class="zwischen"><td class="kat">Summe oben</td>${werte.map(w => `<td>${w.oben}</td>`).join('')}</tr>
       <tr class="zwischen"><td class="kat">Bonus <span class="meta">ab 63</span></td>${werte.map(w => `<td>${w.bonus ? 35 : `<span class="meta">noch ${63 - w.oben}</span>`}</td>`).join('')}</tr>
-      ${[6, 7, 8, 9, 10, 11, 12].map(zeile).join('')}
+      ${[6, 7, 8, 9, 10, 11].map(zeile).join('')}${bonusZeile()}${zeile(12)}
       <tr class="zwischen"><td class="kat">Summe unten</td>${werte.map(w => `<td>${w.unten}</td>`).join('')}</tr>
       <tr class="summe"><td class="kat">Gesamt</td>${summe.map(s => vorn(s, s)).join('')}</tr>
-      </tbody></table></div>`
+      </tbody></table></div>
+      <label class="haken"><input type="checkbox" id="kb"${z.kBonus ? ' checked' : ''}> Kniffel-Bonus (Hausregel): +50 für jeden weiteren Kniffel</label>`
     : `<table class="zaehler${n > 5 ? ' eng' : ''}"><thead><tr><th></th>${kopfzeile}</tr></thead><tbody>
-      ${z.runden.map((r, k) => `<tr><td class="meta">${k + 1}</td>${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}
+      ${z.runden.map((r, k) => `<tr><td class="meta">${k + 1}</td>${r.map((v, i) => zelle(v, z.details[k], i)).join('')}</tr>`).join('')}
       <tr class="summe"><td>Σ</td>${summe.map(s => vorn(s, s)).join('')}</tr>
-      <tr><td></td>${z.spieler.map(() => `<td><input type="text" inputmode="numeric" autocomplete="off" class="ein" placeholder="0"><button type="button" class="vz" aria-label="Plus oder Minus">±</button></td>`).join('')}</tr>
+      ${ansage === 'spades' ? `<tr class="zwischen"><td class="meta">Über&shy;stiche</td>${ueberstiche.map(u => `<td>${u % 10} <span class="meta">von 10</span></td>`).join('')}</tr>` : ''}
+      ${eingabe}
       </tbody></table>`;
+  const rundeText = kn ? (fertig ? 'Alle Felder sind gefüllt.' : `Runde ${Math.min(...gefuellt) + 1} von 13 · Am Zug: <b>${esc(z.spieler[amZug])}</b>`)
+    : `Runde ${z.runden.length + 1}${karten ? ` · ${karten.k} ${karten.k === 1 ? 'Karte' : 'Karten'} pro Person${karten.runter ? ' (wieder herunter)' : ''}` : ''} · ${g && g.wuerfel ? 'Es beginnt' : 'Es gibt'}: <b>${esc(z.spieler[geber])}</b>`;
   app.innerHTML = `<a class="zurueck" href="${g ? '#/spiel/' + g.id : '#/'}">‹ ${g ? esc(g.name) : 'Alle Spiele'}</a>
   <section class="karte"><h2>${g ? esc(g.name) : 'Freie Partie'}</h2>
-    ${g && g.zaehlerHinweis ? `<div class="hinweis">${g.eigen ? esc(g.zaehlerHinweis) : g.zaehlerHinweis}</div>` : ''}
-    ${kn ? `<div class="geber">${fertig ? 'Alle Felder sind gefüllt.' : `Runde ${Math.min(...gefuellt) + 1} von 13 · Am Zug: <b>${esc(z.spieler[amZug])}</b>`}</div>`
-      : `<div class="geber">Runde ${z.runden.length + 1} · ${g && g.wuerfel ? 'Es beginnt' : 'Es gibt'}: <b>${esc(z.spieler[geber])}</b>
-      <button class="knopf klein leise" id="gw">${g && g.wuerfel ? 'Anderer Start' : 'Anderer Geber'}</button></div>`}
+    ${ansage ? `<div class="hinweis">${g.ansageHinweis}</div>` : g && g.zaehlerHinweis ? `<div class="hinweis">${g.eigen ? esc(g.zaehlerHinweis) : g.zaehlerHinweis}</div>` : ''}
+    <div class="geber">${rundeText}
+      ${kn ? '' : `<button class="knopf klein leise" id="gw">${g && g.wuerfel ? 'Anderer Start' : 'Anderer Geber'}</button>`}</div>
     <button class="knopf klein leise" id="wt">${wuerfel.offen ? 'Würfel ausblenden' : 'Würfel'}</button>
     <div id="wuerfel-feld">${wuerfelPanel()}</div>
     ${tabelle}
+    ${ansage === 'pik' && karten ? `<p class="meta" id="ansage-summe">Angesagt: 0 von ${karten.k} Stichen.</p>` : ''}
     ${begonnen ? `<p class="meta">★ führt. ${weniger ? 'Bei diesem Spiel gewinnt die niedrigste Summe.' : 'Gewertet wird die höchste Summe.'}</p>` : ''}
     ${kn ? '' : '<button class="knopf" id="ein">Runde eintragen</button>'}
     ${!kn && z.runden.length ? `<button class="knopf klein leise" id="undo">Letzte Runde löschen</button>` : ''}
+    ${g && g.ansage ? `<button class="knopf klein leise" id="modus">${z.direkt ? 'Ansage-Zähler verwenden' : 'Punkte direkt eintragen'}</button>` : ''}
     <button class="knopf klein leise" id="fertig">Partie beenden</button>
     <div class="ende" id="ende"${fertig ? '' : ' hidden'}>
       <h3>Wer hat gewonnen?</h3>
@@ -583,6 +639,7 @@ function partie(z) {
       <button class="knopf klein leise" id="ohne">Ohne Eintrag beenden</button>
     </div>
   </section>${speicherHinweis()}`;
+  const speichern = () => { LS.set('partie', z); route(); };
   if (kn) {
     app.querySelectorAll('.block [data-k]').forEach(f => f.onchange = () => {
       const k = +f.dataset.k, p = +f.dataset.p, roh = f.value.trim();
@@ -594,16 +651,40 @@ function partie(z) {
       }
       z.block[p][k] = v;
       wuerfelNeu();
-      LS.set('partie', z); route();
+      speichern();
     });
+    app.querySelectorAll('[data-kb]').forEach(f => f.onchange = () => { z.extra[+f.dataset.kb] = +f.value; speichern(); });
+    $('#kb').onchange = () => { z.kBonus = $('#kb').checked; speichern(); };
   } else {
+    const ganz = f => { const v = f.value.trim(); return /^\d+$/.test(v) ? +v : null; };
+    if (ansage === 'pik' && karten) {
+      const neuSumme = () => {
+        const s = [...app.querySelectorAll('.f-ans')].reduce((x, f) => x + (ganz(f) || 0), 0);
+        $('#ansage-summe').textContent = `Angesagt: ${s} von ${karten.k} Stichen.${s === karten.k ? ' Das darf der Geber mit seiner Ansage nicht herbeiführen.' : ''}`;
+      };
+      app.querySelectorAll('.f-ans').forEach(f => f.oninput = neuSumme);
+    }
     $('#ein').onclick = () => {
+      if (ansage) {
+        const a = [...app.querySelectorAll('.f-ans')].map(ganz), s = [...app.querySelectorAll('.f-st')].map(ganz);
+        const nl = ansage === 'spades' ? [...app.querySelectorAll('.f-nl')].map(f => f.value) : null;
+        if (a.includes(null) || s.includes(null)) { alert('Bitte für alle Ansage und Stiche eintragen, als ganze Zahlen ab 0.'); return; }
+        if (karten) {
+          const st = s.reduce((x, y) => x + y, 0);
+          if (st !== karten.k && !confirm(`Zusammen sind es ${st} Stiche, in dieser Runde gibt es aber ${karten.k}. Trotzdem eintragen?`)) return;
+        }
+        const erg = z.spieler.map((_, i) => ansagePunkte(ansage, a[i], s[i], nl ? nl[i] : '', ueberstiche[i]));
+        z.runden.push(erg.map(e => e.p));
+        z.details[z.runden.length - 1] = { a, s, nl, ue: erg.map(e => e.ue) };
+        return speichern();
+      }
       const felder = [...app.querySelectorAll('.ein')];
       if (felder.every(f => f.value === '')) return;
       const zahl = f => Number(f.value.trim().replace(',', '.'));
       if (felder.some(f => f.value.trim() !== '' && f.value.trim() !== '-' && isNaN(zahl(f)))) { alert('Bitte nur Zahlen eintragen, Minuspunkte mit ± oder einem Minus davor.'); return; }
       z.runden.push(felder.map(f => zahl(f) || 0));
-      LS.set('partie', z); route();
+      z.details[z.runden.length - 1] = null;
+      speichern();
     };
     // ± wechselt das Vorzeichen im Feld darüber, die Zifferntastatur auf dem Handy hat kein Minus
     app.querySelectorAll('.vz').forEach(b => b.onclick = () => {
@@ -612,9 +693,11 @@ function partie(z) {
       f.focus();
     });
     const u = $('#undo');
-    if (u) u.onclick = () => { if (confirm('Letzte Runde löschen?')) { z.runden.pop(); LS.set('partie', z); route(); } };
-    $('#gw').onclick = () => { z.geber = ((z.geber || 0) + 1) % n; LS.set('partie', z); route(); };
+    if (u) u.onclick = () => { if (confirm('Letzte Runde löschen?')) { z.runden.pop(); z.details.length = z.runden.length; speichern(); } };
+    $('#gw').onclick = () => { z.geber = ((z.geber || 0) + 1) % n; speichern(); };
   }
+  const modus = $('#modus');
+  if (modus) modus.onclick = () => { z.direkt = !z.direkt; speichern(); };
   wuerfelBinden(g);
   $('#fertig').onclick = () => { $('#ende').hidden = false; $('#ende').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => b.classList.toggle('an'));
@@ -750,7 +833,7 @@ function bestenliste() {
     <p class="meta">Für Partien, die ohne Punktezähler gespielt wurden.</p>
     <label>Spiel</label><select id="b-spiel"><option value="">Anderes Spiel</option>${sortiert().map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select>
     <label>Wer hat gewonnen?</label><input type="text" id="b-wer" list="b-namen" placeholder="Name">
-    <datalist id="b-namen">${namen.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+    ${namenListe('b-namen')}
     <label>Datum</label><input type="date" id="b-datum" value="${heute()}">
     <button class="knopf" id="b-ok">Eintragen</button>
   </section>
@@ -765,7 +848,7 @@ function bestenliste() {
     l.splice(+b.dataset.del, 1); LS.set('siege', l); bestenliste();
   });
   $('#b-ok').onclick = () => {
-    const wer = $('#b-wer').value.trim(), d = $('#b-datum').value || heute(), id = $('#b-spiel').value, g = finde(id);
+    const wer = normName($('#b-wer').value), d = $('#b-datum').value || heute(), id = $('#b-spiel').value, g = finde(id);
     if (!wer) { alert('Bitte eintragen, wer gewonnen hat.'); return; }
     siegSpeichern({ d, s: id, sn: g ? g.name : 'Anderes Spiel', sieger: [wer], spieler: [] });
     bestenliste();

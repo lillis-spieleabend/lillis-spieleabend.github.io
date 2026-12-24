@@ -16,7 +16,7 @@ const CONFIG = {
       <li><b>Filter:</b> Tippt Spielerzahl, Karten oder Würfel, Schwierigkeit und Länge an, dann zeigen Glücksrad und Liste nur die Spiele, die dazu passen.</li>
       <li><b>Glücksrad:</b> Wenn ihr euch nicht einigen könnt, antippen und drehen lassen. Wo es stehen bleibt, wird gespielt.</li>
       <li><b>Eure Hausregeln:</b> Unter jeder Anleitung ist Platz für eigene Regeln. Jede Runde spielt Mau Mau ein bisschen anders, also schreibt auf, wie ihr es macht.</li>
-      <li><b>Punktezähler:</b> Namen in Sitzreihenfolge eintragen, dann entscheidet ein Glücksrad, wer anfängt. Nach jeder Runde tragt ihr die Punkte ein. Der Zähler rechnet mit und zeigt, wer führt und wer als Nächstes dran ist. Für Kniffel gibt es einen eigenen Block, der Summen und Bonus selbst ausrechnet.</li>
+      <li><b>Punktezähler:</b> Namen in Sitzreihenfolge eintragen, dann entscheidet ein Glücksrad, wer anfängt. Nach jeder Runde tragt ihr die Punkte ein. Der Zähler rechnet mit und zeigt, wer führt und wer als Nächstes dran ist. Für Kniffel gibt es einen eigenen Block, der Summen und Bonus selbst ausrechnet. Bei Pik ist Trumpf und Spades tragt ihr nur Ansage und Stiche ein, die Punkte rechnet der Zähler.</li>
       <li><b>Würfel:</b> Im Punktezähler klappt der Knopf „Würfel“ bis zu fünf Würfel auf dem Handy auf. Antippen hält einen Würfel fest, wie bei Kniffel.</li>
       <li><b>Bestenliste:</b> Am Ende einer Partie tippt ihr im Zähler auf „Partie beenden“ und wählt, wer gewonnen hat. Partien ohne Zähler tragt ihr direkt in der Bestenliste ein. Die Bestenliste zeigt, wer im Jahr die meisten Siege hat und was ihr am häufigsten spielt. Dazu gibt es einen Jahresrückblick, der sich am Geburtstag und zu Silvester von selbst meldet.</li>
       <li><b>Eigene Spiele:</b> Ganz unten in der Liste könnt ihr Spiele ergänzen, die hier noch fehlen.</li>
@@ -100,6 +100,7 @@ const SPIELE = [
 
 {
   id: 'spades', name: 'Spades', min: 4, max: 4, dauer: '45 bis 60 Min.', art: 'Stichspiel', deck: '52 Karten', schwierigkeit: 3,
+  ansage: 'spades', ansageHinweis: 'Zwei Spalten anlegen, eine pro Team. Nach jeder Runde Ansage und Stiche des Teams eintragen, der Zähler rechnet die Punkte und Überstiche aus. Hat jemand Null angesagt, nur die Ansage und Stiche des Partners eintragen und beim Team wählen, ob die Null geschafft wurde.',
   kurz: 'Der amerikanische Klassiker für zwei Teams: ansagen, wie viele Stiche man holt, und genau das schaffen. Pik sticht immer.',
   aussortieren: 'Ein ganzes Deck mit 52 Karten, ohne Joker.',
   zaehlerHinweis: 'Zwei Spalten anlegen, eine pro Team. Ansage erfüllt: 10 × Ansage plus 1 je Überstich. Verfehlt: minus 10 × Ansage.',
@@ -379,6 +380,7 @@ const SPIELE = [
 
 {
   id: 'pik-ist-trumpf', name: 'Pik ist Trumpf', min: 3, max: 6, dauer: '45 bis 60 Min.', art: 'Stichspiel', deck: '32 oder 52 Karten', schwierigkeit: 2,
+  ansage: 'pik', ansageHinweis: 'Nach jeder Runde für alle Ansage und gemachte Stiche eintragen. Der Zähler rechnet: genau getroffen 10 Punkte plus 1 je Stich, daneben 1 Minuspunkt je Stich Abweichung.',
   kurz: 'Jede Runde vorhersagen, wie viele Stiche man genau macht. Pik ist immer Trumpf.',
   aussortieren: 'Die Zahl der Karten richtet sich nach der Spielerzahl: Bei 3 oder 4 Spielern reichen 32 Karten (7 bis Ass), ab 5 Spielern alle 52. Ohne Joker.',
   zaehlerHinweis: 'Genau getroffen: 10 plus die Zahl der Stiche. Daneben: so viele Minuspunkte, wie man danebenliegt.',
@@ -483,7 +485,7 @@ const SPIELE = [
       <tr><td>Chance</td><td>beliebig</td><td>alle Augen</td></tr></table>`],
     ['Spielende', '<p>Sind alle 13 Felder gefüllt, werden oberer Block mit Bonus und unterer Block addiert. Die höchste Summe gewinnt.</p>'],
     ['Beliebte Hausregeln', `<ul>
-      <li>Weitere Kniffel: Wer schon 50 Punkte im Feld Kniffel hat und noch einen Kniffel würfelt, bekommt 50 Bonuspunkte und trägt den Wurf zusätzlich in ein freies Feld ein. Den Bonus rechnet ihr am Ende dazu.</li>
+      <li>Weitere Kniffel: Wer schon 50 Punkte im Feld Kniffel hat und noch einen Kniffel würfelt, bekommt 50 Bonuspunkte und trägt den Wurf zusätzlich in ein freies Feld ein. Im Punktezähler lässt sich dafür eine Bonuszeile einschalten.</li>
       <li>Joker: Ist das Feld Kniffel schon belegt, zählt ein weiterer Kniffel auch als Full House oder Straße.</li>
       <li>Von oben nach unten: Die Felder müssen der Reihe nach gefüllt werden. Das macht das Spiel deutlich schwerer.</li></ul>`]
   ]
