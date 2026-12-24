@@ -218,7 +218,7 @@ const SPIELE = [
       <li>Kontra gewinnt („gegen die Alten“): +1</li>
       <li>Sonderpunkte: ein Stich mit mindestens 40 Augen („Doppelkopf“) +1, ein Karo-Ass der Gegner gefangen („Fuchs“) +1, der letzte Stich mit einem Kreuz-Buben („Karlchen“) +1</li></ul>`],
     ['Sonderfälle', `<ul>
-      <li><b>Hochzeit:</b> Wer beide Kreuz-Damen hat, kann „Hochzeit“ ansagen. Wer von den anderen den ersten Stich macht, wird sein Partner. Ohne Ansage spielt er still allein.</li>
+      <li><b>Hochzeit:</b> Wer beide Kreuz-Damen hat, kann „Hochzeit“ ansagen. Wer von den anderen in den ersten drei Stichen als Erster einen Stich macht, wird sein Partner. Gelingt das keinem, spielt er allein gegen alle drei. Ohne Ansage spielt er still allein.</li>
       <li><b>Solo:</b> Ein Spieler spielt allein gegen drei. Bei Damensolo sind nur Damen Trumpf, bei Bubensolo nur Buben, beim Fleischlosen gar nichts. Beim Farbsolo ist eine Farbe Trumpf, dazu die Damen, Buben und Herz-10.</li></ul>`]
   ]
 },
@@ -322,7 +322,7 @@ const SPIELE = [
       <li>schieben, also nichts tun. Schieben alle hintereinander, kommen die Mittelkarten weg und drei neue vom Stapel offen hin.</li>
       <li>klopfen: Jeder andere hat noch genau einen Zug, dann decken alle auf.</li></ul>
       <p>Wer 31 auf der Hand hat, deckt sofort auf. Die Runde endet.</p>`],
-    ['Leben', `<ul><li>Nach dem Aufdecken verliert der Spieler mit den wenigsten Punkten ein Leben.</li>
+    ['Leben', `<ul><li>Nach dem Aufdecken verliert der Spieler mit den wenigsten Punkten ein Leben. Haben mehrere gleich wenig, verlieren alle von ihnen ein Leben.</li>
       <li>Hat jemand 31 aufgedeckt, verlieren alle anderen ein Leben.</li>
       <li>Wer sein letztes Leben verliert, „schwimmt“ und darf noch mitspielen. Verliert er noch einmal, ist er raus.</li></ul>`],
     ['Variante', '<p><b>Feuer:</b> Drei Asse auf der Hand beenden die Runde sofort. Alle anderen verlieren ein Leben.</p>']
