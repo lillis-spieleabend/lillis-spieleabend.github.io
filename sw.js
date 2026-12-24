@@ -1,5 +1,5 @@
 // Offline-Speicher: liefert sofort aus dem Cache und aktualisiert im Hintergrund.
-const CACHE = 'lillis-spieleabend-v9';
+const CACHE = 'lillis-spieleabend-v10';
 const DATEIEN = ['./', 'index.html', 'spiele.js', 'manifest.webmanifest', 'blumen.svg', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'schriften/playfair.woff2', 'schriften/pinyon-script.woff2', 'schriften/manrope.woff2'];
 
