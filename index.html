@@ -114,6 +114,7 @@ textarea{width:100%;padding:10px;font:16px/1.45 var(--sans);border:1px solid #cd
 .zaehler .summe td{font-weight:700;border-top:2px solid var(--bdx);font-size:18px}
 .zaehler th.gibt{color:var(--bdx)}
 .zaehler th.gibt::after{content:" \2666\FE0E";font-size:13px}
+.vz{display:block;width:100%;margin-top:4px;padding:3px 0;border:1px solid #cdc2b0;border-radius:6px;background:#fbf6ee;color:var(--bdx);font:700 15px var(--sans);cursor:pointer}
 .zaehler td.vorn{background:var(--hblau);color:var(--navy);border-radius:6px}
 .geber{margin:10px 0 0;font-size:16px}
 .block-rahmen{overflow-x:auto;margin:8px -6px}
@@ -559,7 +560,7 @@ function partie(z) {
     : `<table class="zaehler${n > 5 ? ' eng' : ''}"><thead><tr><th></th>${kopfzeile}</tr></thead><tbody>
       ${z.runden.map((r, k) => `<tr><td class="meta">${k + 1}</td>${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}
       <tr class="summe"><td>Σ</td>${summe.map(s => vorn(s, s)).join('')}</tr>
-      <tr><td></td>${z.spieler.map(() => `<td><input type="number" inputmode="numeric" class="ein" placeholder="0"></td>`).join('')}</tr>
+      <tr><td></td>${z.spieler.map(() => `<td><input type="text" inputmode="numeric" autocomplete="off" class="ein" placeholder="0"><button type="button" class="vz" aria-label="Plus oder Minus">±</button></td>`).join('')}</tr>
       </tbody></table>`;
   app.innerHTML = `<a class="zurueck" href="${g ? '#/spiel/' + g.id : '#/'}">‹ ${g ? esc(g.name) : 'Alle Spiele'}</a>
   <section class="karte"><h2>${g ? esc(g.name) : 'Freie Partie'}</h2>
@@ -599,9 +600,17 @@ function partie(z) {
     $('#ein').onclick = () => {
       const felder = [...app.querySelectorAll('.ein')];
       if (felder.every(f => f.value === '')) return;
-      z.runden.push(felder.map(f => Number(f.value) || 0));
+      const zahl = f => Number(f.value.trim().replace(',', '.'));
+      if (felder.some(f => f.value.trim() !== '' && f.value.trim() !== '-' && isNaN(zahl(f)))) { alert('Bitte nur Zahlen eintragen, Minuspunkte mit ± oder einem Minus davor.'); return; }
+      z.runden.push(felder.map(f => zahl(f) || 0));
       LS.set('partie', z); route();
     };
+    // ± wechselt das Vorzeichen im Feld darüber, die Zifferntastatur auf dem Handy hat kein Minus
+    app.querySelectorAll('.vz').forEach(b => b.onclick = () => {
+      const f = b.previousElementSibling, v = f.value.trim();
+      f.value = v.startsWith('-') ? v.slice(1) : '-' + v;
+      f.focus();
+    });
     const u = $('#undo');
     if (u) u.onclick = () => { if (confirm('Letzte Runde löschen?')) { z.runden.pop(); LS.set('partie', z); route(); } };
     $('#gw').onclick = () => { z.geber = ((z.geber || 0) + 1) % n; LS.set('partie', z); route(); };
