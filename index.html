@@ -1169,7 +1169,21 @@ function route() {
 
 window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
 route();
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+// Neue Version: Der Service Worker sucht bei jedem Öffnen nach Updates (am Browser-Cache vorbei).
+// Übernimmt kurz nach dem Öffnen eine neue Version, lädt die Seite einmal neu, damit sie sofort gilt.
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  const geoeffnet = Date.now(), hatteVersion = !!navigator.serviceWorker.controller;
+  let neuGeladen = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hatteVersion || neuGeladen || Date.now() - geoeffnet > 15000) return;
+    neuGeladen = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
+  });
+}
 </script>
 </body>
 </html>
