@@ -413,7 +413,7 @@ const SPIELE = [
   zaehlerHinweis: 'Genau getroffen: 10 plus die Zahl der Stiche. Daneben: so viele Minuspunkte, wie man danebenliegt.',
   abschnitte: [
     ['Ziel', '<p>In jeder Runde genau so viele Stiche machen, wie man angesagt hat. Nicht mehr und nicht weniger.</p>'],
-    ['Kartenreihenfolge', '<p>Pik ist immer Trumpf und schlägt jede andere Farbe. In jeder Farbe gilt von hoch nach niedrig: Ass, 10, König, Dame, Bube, 9, 8 und so weiter bis zur kleinsten Karte im Spiel. Liegen zwei gleiche Karten im selben Stich, gewinnt die zuerst gespielte.</p>'],
+    ['Kartenreihenfolge', '<p>Pik ist immer Trumpf und schlägt jede andere Farbe. In jeder Farbe gilt von hoch nach niedrig: Ass, 10, König, Dame, Bube, 9, 8 und so weiter bis zur kleinsten Karte im Spiel. Liegen zwei gleiche Karten im selben Stich, gewinnt die zuletzt gespielte.</p>'],
     ['Runden', '<p>Vor dem Spiel legt ihr fest, ab welcher Karte bis Ass ihr spielt, mit wie vielen Karten pro Person ihr beginnt und ob es danach jede Runde eine Karte mehr oder eine weniger wird. Sind alle Karten verteilt, geht es wieder abwärts, bei einer Karte wieder aufwärts. Ihr spielt, so lange ihr wollt. Der Punktezähler rechnet aus, wie viele Karten pro Person das doppelte Blatt hergibt, und zeigt in jeder Runde, wie viele Karten es gibt.</p>'],
     ['Ansagen', '<p>Links vom Geber beginnend sagt jeder, wie viele Stiche er machen wird. Der Geber sagt zuletzt an. Er darf keine Zahl nennen, bei der die Summe aller Ansagen genau die Zahl der Stiche ergibt. So geht nie für alle die Rechnung auf.</p>'],
     ['Ablauf', `<ul>
