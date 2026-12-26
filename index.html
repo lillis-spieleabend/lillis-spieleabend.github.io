@@ -514,6 +514,8 @@ function setup(vorwahl) {
     ${namen.map((n, i) => `<input type="text" class="nm" list="namen-vorschlag" autocomplete="off" value="${esc(n)}" placeholder="Name ${i + 1}">`).join('')}
     ${namenListe('namen-vorschlag')}
     <div id="pik-opt" hidden>
+      <label>Gespielt wird mit doppeltem Blatt von</label>
+      <select id="pik-ab">${PIK_AB.map(([w, t]) => `<option value="${w}"${w === LS.get('pikAb', 9) ? ' selected' : ''}>${t} bis Ass</option>`).join('')}</select>
       <label>Karten pro Person in der ersten Runde</label>
       <input type="number" inputmode="numeric" id="pik-start" min="1" value="1">
       <label>Danach</label>
@@ -528,9 +530,11 @@ function setup(vorwahl) {
   const pikOpt = () => {
     const gw = finde($('#sp').value), n = [...app.querySelectorAll('.nm')].filter(i => i.value.trim()).length;
     $('#pik-opt').hidden = !(gw && gw.ansage === 'pik');
-    if (n >= 2) $('#pik-max').textContent = `Mit ${n} Personen höchstens ${pikMax(n)} Karten pro Person (${n <= 4 ? 32 : 52} Karten). Oben angekommen geht es wieder abwärts, bei einer Karte wieder aufwärts. Ihr könnt spielen, so lange ihr wollt.`;
+    const ab = Number($('#pik-ab').value);
+    $('#pik-max').textContent = n >= 2 ? `${pikDeck(ab)} Karten im Spiel (${pikName(ab)} bis Ass, jede Karte doppelt). Mit ${n} Personen höchstens ${pikMax(n, ab)} Karten pro Person. Oben angekommen geht es wieder abwärts, bei einer Karte wieder aufwärts. Ihr könnt spielen, so lange ihr wollt.` : `${pikDeck(ab)} Karten im Spiel (${pikName(ab)} bis Ass, jede Karte doppelt).`;
   };
   $('#sp').onchange = pikOpt;
+  $('#pik-ab').onchange = pikOpt;
   app.querySelectorAll('.nm').forEach(i => i.oninput = pikOpt);
   pikOpt();
   $('#los').onclick = () => {
@@ -545,9 +549,10 @@ function setup(vorwahl) {
     }
     let pik = null;
     if (gw && gw.ansage === 'pik') {
-      const max = pikMax(spieler.length), start = Number($('#pik-start').value);
-      if (!Number.isInteger(start) || start < 1 || start > max) { alert(`Bitte eine Startzahl von 1 bis ${max} Karten wählen. Mehr reicht bei ${spieler.length} Personen nicht.`); return; }
-      pik = { start, richtung: Number($('#pik-richtung').value), max };
+      const ab = Number($('#pik-ab').value), max = pikMax(spieler.length, ab), start = Number($('#pik-start').value);
+      if (!Number.isInteger(start) || start < 1 || start > max) { alert(`Bitte eine Startzahl von 1 bis ${max} Karten wählen. Mehr reicht bei ${spieler.length} Personen und ${pikDeck(ab)} Karten nicht.`); return; }
+      pik = { start, richtung: Number($('#pik-richtung').value), max, ab };
+      LS.set('pikAb', ab);
     }
     LS.set('namen', spieler);
     LS.set('partie', { spiel: $('#sp').value, spieler, runden: [], geber: 0, auslosen: spieler.length > 1, pik });
@@ -575,7 +580,11 @@ function kniffelZelle(v, k, p) {
 const fortschritt = z => z.block ? z.block.reduce((s, b) => s + b.filter(v => v !== null).length, 0) : z.runden.length;
 
 // Ansage-Zähler: Pik ist Trumpf (pro Person) und Spades (pro Team)
-const pikMax = n => Math.floor((n <= 4 ? 32 : 52) / n);
+// Doppeltes Blatt: jede Karte von der kleinsten bis Ass zweimal, 8 Karten je Rang
+const PIK_AB = [[2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6'], [7, '7'], [8, '8'], [9, '9'], [10, '10'], [11, 'Bube']];
+const pikName = ab => (PIK_AB.find(x => x[0] === ab) || [0, String(ab)])[1];
+const pikDeck = ab => 8 * (15 - ab);
+const pikMax = (n, ab = 9) => Math.floor(pikDeck(ab) / n);
 // Karten pro Person in Runde r (ab 0): ab der Startzahl jede Runde eine mehr oder weniger,
 // an der Höchstzahl und bei einer Karte dreht die Richtung. Liefert auch die Zahl der nächsten Runde.
 function pikKarten(z, r) {

@@ -8,7 +8,7 @@ const CONFIG = {
   widmung: `
     <p>Liebe Lilli,</p>
     <p>alles Gute zum 20. Geburtstag!</p>
-    <p>In dieser Box stecken Karten und Würfel für viele Abende, ob zu zweit oder mit der ganzen Runde. Damit nie jemand fragen muss, wie das noch mal ging, stehen hier die Regeln zu 16 Kartenspielen und 4 Würfelspielen. Eigene Spiele kannst du jederzeit ergänzen.</p>
+    <p>In dieser Box stecken Karten und Würfel für viele Abende, ob zu zweit oder mit der ganzen Runde. Damit nie jemand fragen muss, wie das noch mal ging, stehen hier die Regeln zu 17 Kartenspielen und 4 Würfelspielen. Eigene Spiele kannst du jederzeit ergänzen.</p>
     <p>Wenn ihr euch nicht einigen könnt, entscheidet das Glücksrad. Und wer am Ende des Jahres vorn liegt, verrät die Bestenliste.</p>`,
   anleitung: `
     <p>Alle Spiele funktionieren mit den Karten und Würfeln aus der Box. Bei jedem Spiel steht oben, was ihr braucht und welche Karten ihr vorher aussortiert. Zurück auf diese Seite kommt ihr jederzeit, indem ihr das Handy an die Box haltet.</p>
@@ -16,7 +16,7 @@ const CONFIG = {
       <li><b>Filter:</b> Tippt Spielerzahl, Karten oder Würfel, Schwierigkeit und Länge an, dann zeigen Glücksrad und Liste nur die Spiele, die dazu passen.</li>
       <li><b>Glücksrad:</b> Wenn ihr euch nicht einigen könnt, antippen und drehen lassen. Wo es stehen bleibt, wird gespielt.</li>
       <li><b>Eure Hausregeln:</b> Unter jeder Anleitung ist Platz für eigene Regeln. Jede Runde spielt Mau Mau ein bisschen anders, also schreibt auf, wie ihr es macht.</li>
-      <li><b>Punktezähler:</b> Namen in Sitzreihenfolge eintragen, dann entscheidet ein Glücksrad, wer anfängt. Nach jeder Runde tragt ihr die Punkte ein. Der Zähler rechnet mit und zeigt, wer führt und wer als Nächstes dran ist. Für Kniffel gibt es einen eigenen Block, der Summen und Bonus selbst ausrechnet. Bei Pik ist Trumpf und Spades tragt ihr nur Ansage und Stiche ein, die Punkte rechnet der Zähler. Bei Pik ist Trumpf wählt ihr vorher, mit wie vielen Karten ihr anfangt und ob es auf- oder abwärts geht. Der Zähler zeigt dann jede Runde die Kartenzahl und, welche Ansage der Geber nicht machen darf. Vertippt? Auf eine eingetragene Runde tippen, dann lässt sie sich korrigieren.</li>
+      <li><b>Punktezähler:</b> Namen in Sitzreihenfolge eintragen, dann entscheidet ein Glücksrad, wer anfängt. Nach jeder Runde tragt ihr die Punkte ein. Der Zähler rechnet mit und zeigt, wer führt und wer als Nächstes dran ist. Für Kniffel gibt es einen eigenen Block, der Summen und Bonus selbst ausrechnet. Bei Pik ist Trumpf und Spades tragt ihr nur Ansage und Stiche ein, die Punkte rechnet der Zähler. Bei Pik ist Trumpf wählt ihr vorher das Blatt, zum Beispiel 9 bis Ass doppelt, und mit wie vielen Karten ihr anfangt und ob es auf- oder abwärts geht. Der Zähler zeigt dann jede Runde die Kartenzahl und, welche Ansage der Geber nicht machen darf. Vertippt? Auf eine eingetragene Runde tippen, dann lässt sie sich korrigieren.</li>
       <li><b>Würfel:</b> Im Punktezähler klappt der Knopf „Würfel“ bis zu fünf Würfel auf dem Handy auf. Antippen hält einen Würfel fest, wie bei Kniffel.</li>
       <li><b>Bestenliste:</b> Am Ende einer Partie tippt ihr im Zähler auf „Partie beenden“ und wählt, wer gewonnen hat. Partien ohne Zähler tragt ihr direkt in der Bestenliste ein. Die Bestenliste zeigt, wer im Jahr die meisten Siege hat und was ihr am häufigsten spielt. Wer an einem Abend mehrere Partien spielt, sieht oben die Abendwertung: Wer an dem Abend die meisten Siege holt, gewinnt den Abend. Ein Tipp auf einen Namen zeigt die Statistik dieser Person mit Siegquote, Lieblingsspiel, Abendsiegen und dem direkten Vergleich mit den anderen. Dazu gibt es einen Jahresrückblick, der sich am Geburtstag und zu Silvester von selbst meldet.</li>
       <li><b>Eigene Spiele:</b> Ganz unten in der Liste könnt ihr Spiele ergänzen, die hier noch fehlen.</li>
@@ -149,7 +149,7 @@ const SPIELE = [
 },
 
 {
-  id: 'arschloch', name: 'Arschloch', min: 4, max: 8, dauer: 'ab 30 Min.', art: 'Ablegespiel', deck: '32 oder 52 Karten', schwierigkeit: 2,
+  id: 'arschloch', name: 'Arschloch', min: 4, max: 8, dauer: 'ab 30 Min.', art: 'Ablegespiel', deck: '2 Decks, z. B. 9 bis Ass', schwierigkeit: 2,
   kurz: 'Karten schneller loswerden als die anderen. Wer zuletzt übrig bleibt, muss in der nächsten Runde seine besten Karten abgeben.',
   aussortieren: 'Bis fünf Spieler: 2 bis 6 entfernen (32 Karten). Ab sechs Spielern alle 52 Karten nehmen. Ohne Joker.',
   zaehlerHinweis: 'Pro Runde Punkte nach Rang eintragen, zum Beispiel Präsident 2, Vize-Präsident 1, Bürger 0, Vize-Arschloch −1, Arschloch −2.',
@@ -331,6 +331,33 @@ const SPIELE = [
 },
 
 {
+  id: 'cabo', name: 'Cabo', min: 2, max: 6, dauer: '20 bis 40 Min.', art: 'Merkspiel', deck: '54 Karten mit 2 Jokern', schwierigkeit: 2,
+  wenigerGewinnt: true,
+  kurz: 'Vier verdeckte Karten, die man kaum kennt. Durch Tauschen und Merken eine möglichst niedrige Summe erreichen.',
+  aussortieren: 'Ein ganzes Deck mit 52 Karten und 2 Jokern.',
+  zaehlerHinweis: 'Nach jeder Runde die Summe der eigenen Karten eintragen, beim Cabo-Fehlschlag 10 dazu, bei Kamikaze 50 für alle anderen. Wer genau 100 erreicht, fällt einmal pro Partie auf 50 zurück: dann in dieser Runde 50 abziehen.',
+  abschnitte: [
+    ['Ziel', '<p>Am Ende jeder Runde eine möglichst niedrige Summe vor sich liegen haben. Die Partie endet, sobald jemand über 100 Punkte hat. Es gewinnt, wer dann die wenigsten Punkte hat.</p>'],
+    ['Werte', `<ul><li>Joker 0, Ass 1, 2 bis 10 nach Augen, Bube 11, Dame 12, König 13.</li>
+      <li>7 und 8: eine eigene Karte ansehen.</li>
+      <li>9 und 10: eine Karte einer anderen Person ansehen.</li>
+      <li>Bube und Dame: eine eigene Karte mit einer Karte einer anderen Person tauschen, ohne sie anzusehen.</li></ul>`],
+    ['Vorbereitung', '<p>Jeder bekommt 4 Karten und legt sie verdeckt in einer Reihe vor sich. Der Rest kommt als verdeckter Stapel in die Mitte, die oberste Karte daneben offen als Ablagestapel. Jeder sieht sich zwei seiner Karten an, merkt sie sich und legt sie wieder hin. Danach darf niemand mehr seine Karten ansehen, außer mit einer Aktionskarte. Die Karten bleiben an ihrem Platz.</p>'],
+    ['Ablauf', `<p>Wer dran ist, macht genau eins:</p>
+      <ul><li><b>Vom Stapel ziehen</b> und die Karte ansehen. Dann entweder gegen eine eigene Karte tauschen, die offen auf den Ablagestapel kommt, oder die gezogene Karte ablegen. Ist sie eine 7 bis Dame, darf man beim Ablegen ihre Aktion nutzen.</li>
+      <li><b>Die oberste Karte vom Ablagestapel nehmen</b> und gegen eine eigene Karte tauschen. Sie liegt danach offen vor einem. Aktionen gibt es dabei nicht.</li>
+      <li><b>Cabo sagen,</b> wenn man glaubt, die niedrigste Summe zu haben. Alle anderen sind noch einmal dran, dann decken alle auf.</li></ul>`],
+    ['Mehrere Karten tauschen', '<p>Man darf die neue Karte auch gegen zwei oder mehr eigene Karten tauschen, wenn diese den gleichen Wert haben. Dazu deckt man sie auf. Passen sie nicht zusammen, kommen sie offen zurück an ihren Platz, und die neue Karte wird zusätzlich an die Reihe gelegt. Bei drei oder mehr falschen Karten kommt noch eine verdeckte Karte vom Stapel dazu.</p>'],
+    ['Wertung', `<ul><li>Jeder bekommt die Summe seiner Karten.</li>
+      <li>Wer Cabo gesagt hat und die niedrigste Summe hat, auch bei Gleichstand, bekommt 0 Punkte. Hat jemand anderes weniger, bekommt er seine Summe plus 10.</li>
+      <li>Kamikaze: Wer genau zwei Könige und zwei Damen hat, bekommt 0 Punkte, alle anderen 50.</li>
+      <li>Ist der Stapel leer, bevor jemand Cabo sagt, endet die Runde ebenfalls.</li>
+      <li>Wer genau 100 Punkte erreicht, fällt auf 50 zurück. Das geht einmal pro Partie.</li></ul>`],
+    ['Nächste Runde', '<p>Neu mischen und austeilen. Es beginnt, wer in der letzten Runde die wenigsten Punkte hatte.</p>']
+  ]
+},
+
+{
   id: 'speed', name: 'Speed', min: 2, max: 2, dauer: '5 Min.', art: 'Reaktionsspiel', deck: '52 Karten', schwierigkeit: 1,
   kurz: 'Keiner wartet auf den anderen: Beide legen gleichzeitig so schnell wie möglich ab.',
   aussortieren: 'Ein ganzes Deck mit 52 Karten, ohne Joker.',
@@ -379,15 +406,15 @@ const SPIELE = [
 },
 
 {
-  id: 'pik-ist-trumpf', name: 'Pik ist Trumpf', min: 3, max: 6, dauer: '45 bis 60 Min.', art: 'Stichspiel', deck: '32 oder 52 Karten', schwierigkeit: 2,
+  id: 'pik-ist-trumpf', name: 'Pik ist Trumpf', min: 3, max: 8, dauer: '45 bis 60 Min.', art: 'Stichspiel', deck: '2 Decks, z. B. 9 bis Ass', schwierigkeit: 2,
   ansage: 'pik', ansageHinweis: 'Nach jeder Runde für alle Ansage und gemachte Stiche eintragen. Der Zähler rechnet: genau getroffen 10 Punkte plus 1 je Stich, daneben 1 Minuspunkt je Stich Abweichung. Wer gibt, sagt zuletzt an. Unter seinem Feld steht, welche Zahl er nicht sagen darf.',
   kurz: 'Jede Runde vorhersagen, wie viele Stiche man genau macht. Pik ist immer Trumpf.',
-  aussortieren: 'Die Zahl der Karten richtet sich nach der Spielerzahl: Bei 3 oder 4 Spielern reichen 32 Karten (7 bis Ass), ab 5 Spielern alle 52. Ohne Joker.',
+  aussortieren: 'Gespielt wird mit doppeltem Blatt: Aus zwei Decks nehmt ihr jeweils die Karten von einer gewählten Zahl bis Ass, ohne Joker. Üblich ist 9 bis Ass (48 Karten), bei vielen Spielern 7 bis Ass (64 Karten). Jede Karte gibt es dann zweimal.',
   zaehlerHinweis: 'Genau getroffen: 10 plus die Zahl der Stiche. Daneben: so viele Minuspunkte, wie man danebenliegt.',
   abschnitte: [
     ['Ziel', '<p>In jeder Runde genau so viele Stiche machen, wie man angesagt hat. Nicht mehr und nicht weniger.</p>'],
-    ['Kartenreihenfolge', '<p>Pik ist immer Trumpf und schlägt jede andere Farbe. In jeder Farbe gilt von hoch nach niedrig: Ass, 10, König, Dame, Bube, 9, 8 und so weiter bis zur kleinsten Karte im Spiel.</p>'],
-    ['Runden', '<p>Vor dem Spiel legt ihr fest, mit wie vielen Karten pro Person ihr beginnt und ob es danach jede Runde eine Karte mehr oder eine weniger wird. Sind alle Karten verteilt, geht es wieder abwärts, bei einer Karte wieder aufwärts. Ihr spielt, so lange ihr wollt. Der Punktezähler zeigt in jeder Runde, wie viele Karten es gibt.</p>'],
+    ['Kartenreihenfolge', '<p>Pik ist immer Trumpf und schlägt jede andere Farbe. In jeder Farbe gilt von hoch nach niedrig: Ass, 10, König, Dame, Bube, 9, 8 und so weiter bis zur kleinsten Karte im Spiel. Liegen zwei gleiche Karten im selben Stich, gewinnt die zuerst gespielte.</p>'],
+    ['Runden', '<p>Vor dem Spiel legt ihr fest, ab welcher Karte bis Ass ihr spielt, mit wie vielen Karten pro Person ihr beginnt und ob es danach jede Runde eine Karte mehr oder eine weniger wird. Sind alle Karten verteilt, geht es wieder abwärts, bei einer Karte wieder aufwärts. Ihr spielt, so lange ihr wollt. Der Punktezähler rechnet aus, wie viele Karten pro Person das doppelte Blatt hergibt, und zeigt in jeder Runde, wie viele Karten es gibt.</p>'],
     ['Ansagen', '<p>Links vom Geber beginnend sagt jeder, wie viele Stiche er machen wird. Der Geber sagt zuletzt an. Er darf keine Zahl nennen, bei der die Summe aller Ansagen genau die Zahl der Stiche ergibt. So geht nie für alle die Rechnung auf.</p>'],
     ['Ablauf', `<ul>
       <li>Links vom Geber spielt aus. Wer ausspielt, darf jede Karte wählen, auch Pik.</li>
